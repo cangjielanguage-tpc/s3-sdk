@@ -143,7 +143,9 @@ public abstract class AbstractS3Action<REQ, RSP> <: S3Action<REQ, RSP> where REQ
             isOk = false
             if (waitRetryer.isNone()) {
                 // 如果是wait相关操作, 可能就会一直抛异常, 就不记录日志了
-                LOGGER.error(ex)
+                if (!(ex is S3ServiceException)) { // 如果是S3ServiceException, 已经在checkErrorResponse()记录过
+                    LOGGER.error(ex)
+                } 
             }
             throw ex
         } finally {
