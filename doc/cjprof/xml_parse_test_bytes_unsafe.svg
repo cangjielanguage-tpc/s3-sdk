@@ -527,7 +527,7 @@
 <text x="14.16" y="241.00"></text>
 </g>
 <g>
-<title>[lib-macro_s3client.marco.so+0x9b166] (1 samples, 0.03%)</title>
+<title>[lib-macro_s3client.macros.so+0x9b166] (1 samples, 0.03%)</title>
 <rect x = "11.55" y="309.00" width="0.39" height="15.00" fill="rgb(224,152,42)" rx="2" ry="2"/>
 <text x="14.55" y="321.00"></text>
 </g>
@@ -4032,7 +4032,7 @@
 <text x="893.94" y="385.00"></text>
 </g>
 <g>
-<title>[lib-macro_s3client.marco.so+0x0] (2 samples, 0.07%)</title>
+<title>[lib-macro_s3client.macros.so+0x0] (2 samples, 0.07%)</title>
 <rect x = "890.94" y="389.00" width="0.77" height="15.00" fill="rgb(239,66,51)" rx="2" ry="2"/>
 <text x="893.94" y="401.00"></text>
 </g>

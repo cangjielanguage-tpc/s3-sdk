@@ -25,11 +25,11 @@ package s3client.core
 public class ATest {
     @TestCase
     public func test1(): Unit {
-        println(@S3Module["info"]())
-        println(@S3Module["name"]())
-        println(@S3Module["version"]())
-        println(@S3Module["cjc_version"]())
-        println(@S3Module["built"]())
-        println(@S3Module["xx"]())
+        println(@MSdkModule["info"]())
+        println(@MSdkModule["name"]())
+        println(@MSdkModule["version"]())
+        println(@MSdkModule["cjc_version"]())
+        println(@MSdkModule["built"]())
+        println(@MSdkModule["xx"]())
     }
 }

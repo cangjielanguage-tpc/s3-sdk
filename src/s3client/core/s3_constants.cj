@@ -23,7 +23,7 @@ from std import time.Duration
  * @date: 2023-11-20
  */
 public class S3Constants {
-    public static let MODULE_INFO = @S3Module["info"]()
+    public static let MODULE_INFO = @MSdkModule["info"]()
     public static let INT32_MAX: Int32 = 0x7fffffff
     public static let CRLF_BYTES = [b'\r', b'\n']
 

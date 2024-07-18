@@ -40,5 +40,5 @@ from crypto import digest.{MD5, SHA1, SHA256}
 from net import http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
 from net import tls.{TlsClientConfig, CertificateVerifyMode}
 
-import s3client.marco.*
+import s3client.macros.*
 import s3client.util.*

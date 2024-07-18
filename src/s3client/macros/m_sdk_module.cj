@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-macro package s3client.marco
+macro package s3client.macros
 
 /*
  *
@@ -36,7 +36,7 @@ var module = Module(
     cjc_version: get_cjc_version()
 )
 
-public macro S3Module(attr: Tokens, _: Tokens): Tokens {
+public macro MSdkModule(attr: Tokens, _: Tokens): Tokens {
     let field = attr[0].value
     return Tokens() + Token(STRING_LITERAL, module.get(field))
 }

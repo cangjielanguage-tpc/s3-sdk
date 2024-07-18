@@ -4672,7 +4672,7 @@
 <text x="882.97" y="401.00"></text>
 </g>
 <g>
-<title>[lib-macro_s3client.marco.so+0x0] (2 samples, 0.06%)</title>
+<title>[lib-macro_s3client.macros.so+0x0] (2 samples, 0.06%)</title>
 <rect x = "879.97" y="405.00" width="0.68" height="15.00" fill="rgb(227,145,38)" rx="2" ry="2"/>
 <text x="882.97" y="417.00"></text>
 </g>

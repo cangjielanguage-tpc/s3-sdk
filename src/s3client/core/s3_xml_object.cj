@@ -49,7 +49,7 @@ public class S3XmlElement <: ToString {
     /*
         cd /home/wangwb/cangjie/s3client4cj/test/LLT/benchmark
         cp /home/wangwb/cangjie/s3client4cj/target/release/s3client4cj/ 的 .so 文件
-        cjc  --import-path /home/wangwb/cangjie/s3client4cj/target/release  -L /home/wangwb/cangjie/s3client4cj/target/release/s3client4cj -l s3client4cj_s3client.util -l s3client4cj_s3client.core -l s3client4cj_s3client -l s3client4cj_s3client.action -l -macro_s3client.marco  xml_parse_test.cj --test -O2
+        cjc  --import-path /home/wangwb/cangjie/s3client4cj/target/release  -L /home/wangwb/cangjie/s3client4cj/target/release/s3client4cj -l s3client4cj_s3client.util -l s3client4cj_s3client.core -l s3client4cj_s3client -l s3client4cj_s3client.action -l -macro_s3client.macros  xml_parse_test.cj --test -O2
         ./main --bench
      */
     /*
