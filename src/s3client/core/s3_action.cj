@@ -62,37 +62,37 @@ public abstract class AbstractS3Action<REQ, RSP> <: S3Action<REQ, RSP> where REQ
     }
 
     public func execute(): (RSP, S3Content) {
-        S3RequestContext.create(this.name)
-        return doExecute()
+        return doExecute(this.name)
     }
 
     public func executeAsync(): S3Future<(RSP, S3Content)> {
         return S3Future<(RSP, S3Content)>.async() {
-            =>
-            S3RequestContext.create(this.name + "(async)")
-            return doExecute()
+            => return doExecute(this.name + "(async)")
         }
     }
 
     public func presign(signatureDuration: Duration): S3PresignedRequest {
         S3RequestContext.create(this.name + "(presign)")
-        let httpReq = marshalling(s3Req)
-        let signedHttpReq = sign(
-            httpReq,
-            authLocation: AuthLocation.QUERY,
-            expirationDuration: signatureDuration
-        )
-        return S3PresignedRequest(
-            expiration: DateTime.nowUTC() + signatureDuration - Duration.second * 5, // TODO 最好根据请求的queryparam来计算时间, 这样直接根据当前时间, 可能会有点误差
-            method: signedHttpReq.method,
-            url: signedHttpReq.url,
-            headers: signedHttpReq.headers,
-            body: signedHttpReq.body
-        )
+        try {
+            let httpReq = marshalling(s3Req)
+            let signedHttpReq = sign(
+                httpReq,
+                authLocation: AuthLocation.QUERY,
+                expirationDuration: signatureDuration
+            )
+            return S3PresignedRequest(
+                expiration: DateTime.nowUTC() + signatureDuration - Duration.second * 5, // TODO 最好根据请求的queryparam来计算时间, 这样直接根据当前时间, 可能会有点误差
+                method: signedHttpReq.method,
+                url: signedHttpReq.url,
+                headers: signedHttpReq.headers,
+                body: signedHttpReq.body
+            )
+        } finally {
+            S3RequestContext.clear()
+        }
     }
 
     public func waitUntil(flag: Int8, timeout: Duration): Bool {
-        S3RequestContext.create(this.name + "(wait)")
         let isUntil: (?Exception) -> Bool = {
             ex => if (flag == 1) {
                 // waitUntilExists: 没有异常表示成功
@@ -102,20 +102,21 @@ public abstract class AbstractS3Action<REQ, RSP> <: S3Action<REQ, RSP> where REQ
                 return S3ServiceException.is404(ex)
             }
         }
-        this.waitRetryer = S3Retryer<S3HttpResponse>.builder().maxAttempts(S3Constants.INT32_MAX).timeout(timeout).
-            retryPolicy() {
-            // 不满足期望的情况, 就继续重试
-            attempt => !isUntil(attempt.ex)
-        }.build()
+        this.waitRetryer = S3Retryer<S3HttpResponse>.builder() //
+            .maxAttempts(S3Constants.INT32_MAX) //
+            .timeout(timeout) //
+            .retryPolicy() {attempt => !isUntil(attempt.ex)} // 不满足期望的情况, 就继续重试
+            .build()
         try {
-            doExecute() // 方法内部的 httpCall() 里会使用 waitRetryer 进行重试
+            doExecute(this.name + "(wait_until)") // 方法内部的 httpCall() 里会使用 waitRetryer 进行重试
             return isUntil(None)
         } catch (ex: Exception) {
             return isUntil(ex)
         }
     }
 
-    private func doExecute(): (RSP, S3Content) {
+    private func doExecute(ctxName: String): (RSP, S3Content) {
+        S3RequestContext.create(ctxName)
         let beginTime = DateTime.now()
         let metricCollection_1 = createMetricCollection()
         var isOk = false
@@ -145,13 +146,14 @@ public abstract class AbstractS3Action<REQ, RSP> <: S3Action<REQ, RSP> where REQ
                 // 如果是wait相关操作, 可能就会一直抛异常, 就不记录日志了
                 if (!(ex is S3ServiceException)) { // 如果是S3ServiceException, 已经在checkErrorResponse()记录过
                     LOGGER.error(ex)
-                } 
+                }
             }
             throw ex
         } finally {
             metricCollection_1.addRecord(S3Metrics.API_CALL_SUCCESSFUL.name, isOk)
             metricCollection_1.addRecord(S3Metrics.API_CALL_DURATION.name, Duration.since(beginTime))
             publishMetricCollection(metricCollection_1)
+            S3RequestContext.clear()
         }
     }
 
