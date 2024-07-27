@@ -31,8 +31,8 @@ from std import collection.{Map, HashMap}
 
 let build_info = get_build_info()
 var module = Module(
-    name: build_info["name"],
-    version: build_info["version"],
+    name: build_info.get("name").getOrDefault({=> "unkonwn"}),
+    version: build_info.get("version").getOrDefault({=> "unkonwn"}),
     cjc_version: get_cjc_version()
 )
 
@@ -63,9 +63,16 @@ class Module {
 }
 
 func get_build_info(): Map<String, String> {
-    let bytes = File.readFrom("./cjpm.toml")
-    let lines = String.fromUtf8(bytes).split("\n")
     let infoMap = HashMap<String, String>()
+    let path = "./cjpm.toml"
+    if (!File.exists(path)) {
+        println(
+            "'${path}' may not exist or not a file, currentDir: '${currentDir().info.path.toString()}', homeDir: '${homeDir().info.path.toString()}'"
+        )
+        return infoMap
+    }
+    let bytes = File.readFrom(path)
+    let lines = String.fromUtf8(bytes).split("\n")
     for (line in lines) {
         match (line.indexOf("=")) {
             case Some(idx) =>
