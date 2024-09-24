@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
-from net import http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
+import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
     HttpStatusCode}
-from encoding import url.{URL, Form}
+import encoding.url.{URL, Form}
+
+import std.unittest.*
+import std.unittest.testmacro.*
 
 /*
  *
@@ -29,9 +32,8 @@ from encoding import url.{URL, Form}
 // EXEC: ./main
 main(): Int64 {
     let tester = OtherTest()
-    tester.execute()
-    tester.printResult()
-    tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
+    let report = tester.asTestSuite().runTests()
+    report.reportTo(ConsoleReporter())
     0
 }
 

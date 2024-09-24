@@ -27,12 +27,12 @@ extend String {
     }
 }
 
-extend ArrayList<T> where T <: String {
+extend ArrayList<String> {
     public func toXml(eleName: String): String {
         if (size == 0) {
             return ""
         }
-        return this |> map<T, String> {item => item.toXml(eleName)} |> collectString<String>()
+        return this |> map<String, String> {item => item.toXml(eleName)} |> collectString<String>()
     }
 }
 

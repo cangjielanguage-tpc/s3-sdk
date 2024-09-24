@@ -15,7 +15,7 @@
  */
 package s3client.core
 
-from std import time.Duration
+import s3client.macros.*
 
 /*
  * 绝大部分都是和 HTTP 请求有关

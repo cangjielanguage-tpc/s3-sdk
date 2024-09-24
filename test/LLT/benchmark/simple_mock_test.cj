@@ -16,17 +16,16 @@
 
 package benchmark
 
-from std import time.{Duration, DurationExtension}
-from std import sync.sleep
-from std import collection.{Map, HashMap, ArrayList, LinkedList, forEach, collectString, collectArrayList, map}
-from std import time.{DateTime, FormatStyle, Duration, DurationExtension, TimeZone}
-from std import unittest.*
-from std import unittest.testmacro.*
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
-from s3client4cj import s3client.util.*
-from encoding import xml.{XmlParser, SaxHandler, XmlElement, XmlAttr}
+import std.sync.sleep
+import std.collection.{Map, HashMap, ArrayList, LinkedList, forEach, collectString, collectArrayList, map}
+import std.time.{DateTime, Duration, DurationExtension, TimeZone}
+import std.unittest.*
+import std.unittest.testmacro.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
+import s3client.util.*
+import encoding.xml.{XmlParser, SaxHandler, XmlElement, XmlAttr}
 /*
  *
  * @author: wangwb
@@ -37,9 +36,8 @@ from encoding import xml.{XmlParser, SaxHandler, XmlElement, XmlAttr}
 // EXEC: ./main
 main(): Int64 {
     let tester = SimpleMockTest()
-    tester.execute()
-    tester.printResult()
-    tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
+    let report = tester.asTestSuite().runTests()
+    report.reportTo(ConsoleReporter())
     0
 }
 

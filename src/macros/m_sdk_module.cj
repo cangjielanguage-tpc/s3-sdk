@@ -21,13 +21,13 @@ macro package s3client.macros
  * @author: wangwb
  * @date: 2024-03-06
  */
-from std import ast.{Tokens, Token, TokenKind, UnsafeCallPtr, UnsafePtr, ToBytes}
-from std import fs.{File, OpenOption}
-from std import time.{DateTime, FormatStyle, TimeZone}
-from std import io.{InputStream, StringReader}
-from std import os.process.*
-from std import os.*
-from std import collection.{Map, HashMap}
+import std.ast.{Tokens, Token, TokenKind, UnsafeCallPtr, UnsafePtr, ToBytes}
+import std.fs.{File, OpenOption}
+import std.time.{DateTime, TimeZone}
+import std.io.{InputStream, StringReader}
+import std.os.process.*
+import std.os.*
+import std.collection.{Map, HashMap}
 
 let build_info = get_build_info()
 var module = Module(

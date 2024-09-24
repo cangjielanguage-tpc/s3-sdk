@@ -21,58 +21,58 @@ package s3client.action
  * @author: wangwb
  * @date: 2023-12-19
  */
-public class ListObjectsV2Iterable <: Iterable<ListObjectsV2Response> {
+public class ListMultipartUploadsIterable <: Iterable<ListMultipartUploadsResponse> {
     private let s3ClientConfigMap: S3ConfigMap
-    private let firstRequest: ListObjectsV2Request
+    private let firstRequest: ListMultipartUploadsRequest
 
-    public init(s3ClientConfigMap: S3ConfigMap, firstRequest: ListObjectsV2Request) {
+    public init(s3ClientConfigMap: S3ConfigMap, firstRequest: ListMultipartUploadsRequest) {
         this.s3ClientConfigMap = s3ClientConfigMap
         this.firstRequest = firstRequest
     }
 
-    public func iterator(): ListObjectsV2Iterator {
-        return ListObjectsV2Iterator(s3ClientConfigMap, firstRequest)
+    public func iterator(): ListMultipartUploadsIterator {
+        return ListMultipartUploadsIterator(s3ClientConfigMap, firstRequest)
     }
 }
 
-public class ListObjectsV2Iterator <: Iterator<ListObjectsV2Response> {
+public class ListMultipartUploadsIterator <: Iterator<ListMultipartUploadsResponse> {
     private let s3ClientConfigMap: S3ConfigMap
-    private let firstReq: ListObjectsV2Request
-    private var prevRsp: ?ListObjectsV2Response = None
+    private let firstReq: ListMultipartUploadsRequest
+    private var prevRsp: ?ListMultipartUploadsResponse = None
     private var hasNext: Bool = true
 
-    public init(s3ClientConfigMap: S3ConfigMap, firstReq: ListObjectsV2Request) {
+    public init(s3ClientConfigMap: S3ConfigMap, firstReq: ListMultipartUploadsRequest) {
         this.s3ClientConfigMap = s3ClientConfigMap
         this.firstReq = firstReq
     }
 
-    public func iterator(): Iterator<ListObjectsV2Response> {
-        return this
-    }
+    // public func iterator(): Iterator<ListMultipartUploadsResponse> {
+    //     return this
+    // }
 
-    public func next(): ?ListObjectsV2Response {
+    public func next(): ?ListMultipartUploadsResponse {
         if (!hasNext) {
             return None
         }
-        let nextReq: ListObjectsV2Request = match (prevRsp) {
+        let nextReq: ListMultipartUploadsRequest = match (prevRsp) {
             case Some(v) => firstReq.nextRequest(v)
             case None => firstReq
         }
-        let nextRsp = ListObjectsV2(s3ClientConfigMap, nextReq).execute1()
+        let nextRsp = ListMultipartUploads(s3ClientConfigMap, nextReq).execute1()
         hasNext = nextRsp.isTruncated
         prevRsp = nextRsp
         return nextRsp
     }
 
-    public func subscribe(subscriber: (?ListObjectsV2Response, ?Exception) -> Bool): Unit {
+    public func subscribe(subscriber: (?ListMultipartUploadsResponse, ?Exception) -> Bool): Unit {
         if (!hasNext) {
             return
         }
-        let nextReq: ListObjectsV2Request = match (prevRsp) {
+        let nextReq: ListMultipartUploadsRequest = match (prevRsp) {
             case Some(v) => firstReq.nextRequest(v)
             case None => firstReq
         }
-        ListObjectsV2(s3ClientConfigMap, nextReq).executeAsync1().thenAsync<Unit>() {
+        ListMultipartUploads(s3ClientConfigMap, nextReq).executeAsync1().thenAsync<Unit>() {
             nextRsp, ex =>
             match (nextRsp) {
                 case Some(v) =>

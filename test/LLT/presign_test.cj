@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+import std.unittest.*
+import std.unittest.testmacro.*
+
 /*
  *
  * @author: wangwb
@@ -25,9 +28,8 @@
 // EXEC: ./main
 main(): Int64 {
     let tester = PresignTest()
-    tester.execute()
-    tester.printResult()
-    tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
+    let report = tester.asTestSuite().runTests()
+    report.reportTo(ConsoleReporter())
     0
 }
 

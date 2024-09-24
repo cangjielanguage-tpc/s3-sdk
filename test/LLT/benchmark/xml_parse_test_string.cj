@@ -16,13 +16,12 @@
 
 package benchmark
 
-from std import core.{Iterable, Iterator, CharExtension, ThreadLocal}
-from std import collection.{Map, HashMap, HashSet, ArrayList, LinkedList, EquatableCollection, map, forEach, 
+import std.core.{Iterable, Iterator, ThreadLocal}
+import std.collection.{Map, HashMap, HashSet, ArrayList, LinkedList, EquatableCollection, map, forEach, 
     collectString, collectArrayList, collectArrayList}
-from std import time.{DateTime, FormatStyle, Duration, DurationExtension, TimeZone}
-from std import time.{Duration, DurationExtension}
-from std import unittest.*
-from std import unittest.testmacro.*
+import std.time.{DateTime, Duration, DurationExtension, TimeZone}
+import std.unittest.*
+import std.unittest.testmacro.*
 
 /*
  *
@@ -34,9 +33,8 @@ from std import unittest.testmacro.*
 // EXEC: ./main
 main(): Int64 {
     let tester = XmlParseTest_String()
-    tester.execute()
-    tester.printResult()
-    tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
+    let report = tester.asTestSuite().runTests()
+    report.reportTo(ConsoleReporter())
     0
 }
 

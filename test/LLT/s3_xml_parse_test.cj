@@ -13,13 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-from std import time.{DateTime, Duration, DurationExtension}
-from std import unittest.*
-from std import unittest.testmacro.*
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
-from s3client4cj import s3client.util.*
+import std.time.{DateTime, Duration, DurationExtension}
+import std.unittest.*
+import std.unittest.testmacro.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
+import s3client.util.*
+
+import std.unittest.*
+import std.unittest.testmacro.*
 
 /*
  *
@@ -31,9 +34,8 @@ from s3client4cj import s3client.util.*
 // EXEC: ./main
 main(): Int64 {
     let tester = XmlParseTest()
-    tester.execute()
-    tester.printResult()
-    tester.getTestInfo().errorCount + tester.getTestInfo().failedCount
+    let report = tester.asTestSuite().runTests()
+    report.reportTo(ConsoleReporter())
     0
 }
 

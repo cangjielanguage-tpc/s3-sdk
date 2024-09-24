@@ -1,8 +1,9 @@
-from std import time.Duration
-from std import sync.sleep
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+package s3client4cj_demo
+import std.time.Duration
+import std.sync.sleep
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main(): Int64 {
     let s3 = S3Client.builder() //

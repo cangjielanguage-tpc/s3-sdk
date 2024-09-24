@@ -5,7 +5,7 @@
 <div align="center">
     <img alt="" src="https://img.shields.io/badge/release-v0.1.0-brightgreen" style="display: inline-block;" />
     <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-    <img alt="" src="https://img.shields.io/badge/cjc-v0.51.4-brightgreen" style="display: inline-block;" />
+    <img alt="" src="https://img.shields.io/badge/cjc-v0.53.4-brightgreen" style="display: inline-block;" />
     <img alt="" src="https://img.shields.io/badge/cjcov-90%25-brightgreen" style="display: inline-block;" />
 </div>
 
@@ -130,22 +130,20 @@ AWS S3 的仓颉客户端实现, 参考Java实现 `software.amazon.awssdk:s3:2.2
 .
 ├── doc
 ├── src
-│   └── s3client
-│       ├── s3_client.cj
-│       ├── action
-│       ├── core
-│       ├── macros
-│       └── util
+│   ├── s3_client.cj
+│   ├── action
+│   ├── core
+│   ├── macros
+│   └── util
 └── test
-    ├── LLT
-    └── UT
+    └── LLT
 ```
 
 - `src` 源码目录
-    - `src/s3client/s3_client.cj` S3Client 的统一操作类
-    - `src/s3client/action` S3 的 Actions, Data Types, 自动分页
-    - `src/s3client/core` 日志, 异常, HTTP Client, Checksum, Signer, Retryer, Future, 其它数据结构等
-    - `src/s3client/util` 工具类
+    - `src/s3_client.cj` S3Client 的统一操作类
+    - `src/action` S3 的 Actions, Data Types, 自动分页
+    - `src/core` 日志, 异常, HTTP Client, Checksum, Signer, Retryer, Future, 其它数据结构等
+    - `src/util` 工具类
 - `test` 测试目录
 
 
@@ -203,7 +201,7 @@ public let bucket_lock = "cj-test3" // NOTE: bucket requires: acl & version & en
 
 #### 创建 S3Client
 ``` cangjie
-from s3client4cj import s3client.*
+import s3client.*
 
 main() {
     let s3 = S3Client.builder() 
@@ -233,7 +231,7 @@ main() {
 #### 创建 S3Client - 使用 AWS Signature Version 2
 ``` cangjie
 from ...
-from s3client4cj import s3client.core.*
+import s3client.core.*
 
 main() {
     let s3 = S3Client.builder()
@@ -247,7 +245,7 @@ main() {
 #### 创建 S3Client - 使用自定义 HttpClient
 ``` cangjie
 from ...
-from s3client4cj import s3client.core.*
+import s3client.core.*
 
 main() {
     let logger = S3LoggerFactory.getLogger("s3client.S3HttpClient", level: LogLevel.ALL)
@@ -266,8 +264,8 @@ main() {
 #### 创建 S3Client - 使用自定义 Retryer
 ``` cangjie
 from ...
-from std import time.Duration
-from s3client4cj import s3client.core.*
+import std.time.Duration
+import s3client.core.*
 
 main() {
     let retryer = S3Retryer<S3HttpResponse>.builder()
@@ -288,9 +286,9 @@ main() {
 
 #### 桶创建 (同步)
 ``` cangjie
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -324,12 +322,12 @@ CreateBucketResponse(location=http://oldsix.s3.cn-north-1.amazonaws.com.cn/)
 
 #### 桶创建 (异步)
 ``` cangjie
-from std import time.Duration
-from std import sync.sleep
+import std.time.Duration
+import std.sync.sleep
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -367,11 +365,11 @@ After sleep 1 second
 
 #### 上传/下载文件
 ``` cangjie
-from std import collection.{HashMap}
+import std.collection.{HashMap}
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -396,11 +394,11 @@ main() {
 
 #### 分段上传 + SHA256 校验
 ``` cangjie
-from std import collection.{HashMap}
+import std.collection.{HashMap}
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -463,11 +461,11 @@ main() {
 
 #### 自动分页 (同步)
 ``` cangjie
-from std import collection.*
+import std.collection.*
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -479,13 +477,13 @@ main() {
 
 #### 自动分页 (异步)
 ``` cangjie
-from std import time.Duration
-from std import sync.sleep
-from std import collection.*
+import std.time.Duration
+import std.sync.sleep
+import std.collection.*
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -518,14 +516,14 @@ After sleep 2 second
 
 #### 预签名 URL - PutObject
 ``` cangjie
-from std import time.{Duration}
-from net import http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
-from encoding import url.{URL, Form}
-from net import tls.*
+import std.time.{Duration}
+import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
+import encoding.url.{URL, Form}
+import net.tls.*
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -555,15 +553,15 @@ main() {
 
 #### 预签名 URL - GetObject
 ``` cangjie
-from std import time.{Duration}
-from net import http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
-from encoding import url.{URL, Form}
-from net import tls.*
+import std.time.{Duration}
+import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
+import encoding.url.{URL, Form}
+import net.tls.*
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
-from s3client4cj import s3client.util.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
+import s3client.util.*
 
 main() {
     let s3 = ...
@@ -584,11 +582,11 @@ https://bucket-99.s3.cn-north-1.amazonaws.com.cn/oldsix?X-Amz-Date=20240228T0201
 
 #### Waiter     
 ``` cangjie
-from std import time.{Duration}
+import std.time.{Duration}
 
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...
@@ -602,9 +600,9 @@ main() {
 
 #### Metric     
 ``` cangjie
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 main() {
     let s3 = ...

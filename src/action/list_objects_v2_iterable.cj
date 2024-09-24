@@ -21,58 +21,58 @@ package s3client.action
  * @author: wangwb
  * @date: 2023-12-19
  */
-public class ListPartsIterable <: Iterable<ListPartsResponse> {
+public class ListObjectsV2Iterable <: Iterable<ListObjectsV2Response> {
     private let s3ClientConfigMap: S3ConfigMap
-    private let firstRequest: ListPartsRequest
+    private let firstRequest: ListObjectsV2Request
 
-    public init(s3ClientConfigMap: S3ConfigMap, firstRequest: ListPartsRequest) {
+    public init(s3ClientConfigMap: S3ConfigMap, firstRequest: ListObjectsV2Request) {
         this.s3ClientConfigMap = s3ClientConfigMap
         this.firstRequest = firstRequest
     }
 
-    public func iterator(): ListPartsIterator {
-        return ListPartsIterator(s3ClientConfigMap, firstRequest)
+    public func iterator(): ListObjectsV2Iterator {
+        return ListObjectsV2Iterator(s3ClientConfigMap, firstRequest)
     }
 }
 
-public class ListPartsIterator <: Iterator<ListPartsResponse> {
+public class ListObjectsV2Iterator <: Iterator<ListObjectsV2Response> {
     private let s3ClientConfigMap: S3ConfigMap
-    private let firstReq: ListPartsRequest
-    private var prevRsp: ?ListPartsResponse = None
+    private let firstReq: ListObjectsV2Request
+    private var prevRsp: ?ListObjectsV2Response = None
     private var hasNext: Bool = true
 
-    public init(s3ClientConfigMap: S3ConfigMap, firstReq: ListPartsRequest) {
+    public init(s3ClientConfigMap: S3ConfigMap, firstReq: ListObjectsV2Request) {
         this.s3ClientConfigMap = s3ClientConfigMap
         this.firstReq = firstReq
     }
 
-    public func iterator(): Iterator<ListPartsResponse> {
-        return this
-    }
+    // public func iterator(): Iterator<ListObjectsV2Response> {
+    //     return this
+    // }
 
-    public func next(): ?ListPartsResponse {
+    public func next(): ?ListObjectsV2Response {
         if (!hasNext) {
             return None
         }
-        let nextReq: ListPartsRequest = match (prevRsp) {
+        let nextReq: ListObjectsV2Request = match (prevRsp) {
             case Some(v) => firstReq.nextRequest(v)
             case None => firstReq
         }
-        let nextRsp = ListParts(s3ClientConfigMap, nextReq).execute1()
+        let nextRsp = ListObjectsV2(s3ClientConfigMap, nextReq).execute1()
         hasNext = nextRsp.isTruncated
         prevRsp = nextRsp
         return nextRsp
     }
 
-    public func subscribe(subscriber: (?ListPartsResponse, ?Exception) -> Bool): Unit {
+    public func subscribe(subscriber: (?ListObjectsV2Response, ?Exception) -> Bool): Unit {
         if (!hasNext) {
             return
         }
-        let nextReq: ListPartsRequest = match (prevRsp) {
+        let nextReq: ListObjectsV2Request = match (prevRsp) {
             case Some(v) => firstReq.nextRequest(v)
             case None => firstReq
         }
-        ListParts(s3ClientConfigMap, nextReq).executeAsync1().thenAsync<Unit>() {
+        ListObjectsV2(s3ClientConfigMap, nextReq).executeAsync1().thenAsync<Unit>() {
             nextRsp, ex =>
             match (nextRsp) {
                 case Some(v) =>

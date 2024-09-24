@@ -16,12 +16,12 @@
 
 package s3client
 
-from std import collection.{ArrayList, HashMap}
-from std import time.{DateTime, Duration}
-from net import http.{HttpHeaders}
+public import std.collection.{ArrayList, HashMap}
+public import std.time.{DateTime, Duration}
+public import net.http.{HttpHeaders}
 
-import s3client.core.*
-import s3client.action.*
+public import s3client.core.*
+public import s3client.action.*
 
 /*
  *

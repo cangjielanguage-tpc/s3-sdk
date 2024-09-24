@@ -14,20 +14,17 @@
  * limitations under the License.
  */
 
-from std import collection.{ArrayList, HashMap, forEach}
-from std import time.{DateTime, Duration, DurationExtension}
-from std import fs.{Path, File, OpenOption}
-from std import sync.sleep
-from std import log.{Logger, SimpleLogger, LogLevel}
-from std import console.*
+internal import std.collection.{ArrayList, HashMap, forEach}
+internal import std.time.{DateTime, Duration, DurationExtension}
+internal import std.fs.{Path, File, OpenOption}
+internal import std.sync.sleep
+internal import std.log.{Logger, SimpleLogger, LogLevel}
+internal import std.console.*
 
-from std import unittest.*
-from std import unittest.testmacro.*
-
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
-from s3client4cj import s3client.util.*
+internal import s3client.*
+internal import s3client.action.*
+internal import s3client.core.*
+internal import s3client.util.*
 
 /*
  *

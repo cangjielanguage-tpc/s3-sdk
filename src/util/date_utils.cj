@@ -39,7 +39,7 @@ public class DateUtils {
      */
     public static func toDateRfc822(str: String): DateTime {
         let value = str.replace("GMT", "UTC")
-        return DateTime.parse(value, FormatStyle.RFC1123.value())
+        return DateTime.parse(value, DateTimeFormat.RFC1123)
     }
 
     public static func toDateIso8601(str: String): DateTime {
@@ -50,7 +50,7 @@ public class DateUtils {
     public static func toStringRfc822(date: DateTime): String {
         // RFC1123: Tue, 12 Dec 2023 07:04:50 UTC
         // RFC822: Tue, 12 Dec 2023 07:04:50 GMT
-        let value = date.inUTC().toString(FormatStyle.RFC1123.value())
+        let value = date.inUTC().toString(DateTimeFormat.RFC1123)
         return value.replace("UTC", "GMT")
     }
 

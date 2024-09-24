@@ -14,17 +14,17 @@
  * limitations under the License.
  */
 
-from std import time.{Duration, DurationExtension}
-from std import sync.sleep
-from std import collection.{Map, HashMap, ArrayList, LinkedList, forEach, collectString, collectArrayList, map}
-from std import time.{DateTime, FormatStyle, Duration, DurationExtension, TimeZone}
-from std import sync.{AtomicBool, AtomicInt64, Barrier, SyncCounter, sleep}
-from std import argopt.ArgOpt
-from std import os.getArgs
-from std import convert.*
-from s3client4cj import s3client.*
-from s3client4cj import s3client.action.*
-from s3client4cj import s3client.core.*
+package benchmark_perf
+import std.sync.sleep
+import std.collection.{Map, HashMap, ArrayList, LinkedList, forEach, collectString, collectArrayList, map}
+import std.time.{DateTime, Duration, DurationExtension, TimeZone}
+import std.sync.{AtomicBool, AtomicInt64, Barrier, SyncCounter, sleep}
+import std.argopt.ArgOpt
+import std.os.getArgs
+import std.convert.*
+import s3client.*
+import s3client.action.*
+import s3client.core.*
 
 /*
  *

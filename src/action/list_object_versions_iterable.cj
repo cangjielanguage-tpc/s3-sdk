@@ -46,9 +46,9 @@ public class ListObjectVersionsIterator <: Iterator<ListObjectVersionsResponse> 
         this.firstReq = firstReq
     }
 
-    public func iterator(): Iterator<ListObjectVersionsResponse> {
-        return this
-    }
+    // public func iterator(): Iterator<ListObjectVersionsResponse> {
+    //     return this
+    // }
 
     public func next(): ?ListObjectVersionsResponse {
         if (!hasNext) {

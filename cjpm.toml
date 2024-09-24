@@ -2,9 +2,9 @@
 
 [package]
   vendor = "Primeton Information Technologies, Inc."
-  cjc-version = "0.51.4"
-  name = "s3client4cj"
-  version = "0.1.0"
+  cjc-version = "0.53.4"
+  name = "s3client"
+  version = "0.2.0"
   output-type = "dynamic"
   description = "Amazon S3 Client SDK implemented using Cangjie"
   src-dir = "src"

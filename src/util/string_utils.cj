@@ -63,10 +63,6 @@ public class StringUtils {
         return str.toArray()
     }
 
-    public static func toCharArray(str: String): Array<Char> {
-        return str.toRuneArray()
-    }
-
     // /**
     //  * a.b -> A_B
     //  * aaBb -> AA_BB

@@ -35,7 +35,7 @@ public interface S3HttpClient <: S3Closeable & ToString {
 // Default Implementation
 public class DefaultS3HttpClient <: S3HttpClient {
     private static let LOGGER = S3LoggerFactory.getLogger("s3client.S3HttpClient")
-    private let client: net.http.Client
+    private let client: Client
     private var isClosed = AtomicBool(false)
 
     public static func builder(): DefaultS3HttpClientBuilder {
@@ -96,17 +96,16 @@ public class DefaultS3HttpClient <: S3HttpClient {
     }
 
     func toRequest(s3HttpReq: S3HttpRequest, body: ?S3Content): HttpRequest {
-        let httpReq = net.http.HttpRequestBuilder() //
+        let httpReq = HttpRequestBuilder() //
             .method(s3HttpReq.method) //
             .url(s3HttpReq.url) //
-            .setHeaders(
-            s3HttpReq.headers)
-        // .header("Connection", "close")
-        // [CANGJIE] 0.45.2 需要加上面这行
-        /* 
+            .setHeaders(s3HttpReq.headers)
+            // .header("Connection", "close")
+            // [CANGJIE] 0.45.2 需要加上面这行
+            /* 
                 否则会出现 "ERROR Logger [ConnNode#sendBody] the content-length is wrong"
                 可能的原因是: 连接在重连之后, 数据没有发送
-         */
+            */
         match (body) {
             case Some(v) => httpReq.body(v.stream())
             case None => ()
@@ -118,17 +117,16 @@ public class DefaultS3HttpClient <: S3HttpClient {
         let s3HttpRsp = S3HttpResponse.builder() //
             .setRequest(s3HttpReq) //
             .setStatusCode(httpRsp.status) //
-            .setProtocol(
-            httpRsp.version) //
-                .setHeaders(httpRsp.headers) //
-                .setBodyStream(httpRsp.body) //
-                .build()
+            .setProtocol(httpRsp.version) //
+            .setHeaders(httpRsp.headers) //
+            .setBodyStream(httpRsp.body) //
+            .build()
         return s3HttpRsp
     }
 }
 
 public class DefaultS3HttpClientBuilder {
-    private let builder = net.http.ClientBuilder()
+    private let builder = ClientBuilder()
 
     init() {
         var tlsCfg = TlsClientConfig()
