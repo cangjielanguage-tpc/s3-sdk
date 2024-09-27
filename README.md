@@ -10,7 +10,7 @@
 </div>
 
 ## 介绍
-AWS S3 的仓颉客户端实现, 参考Java实现 `software.amazon.awssdk:s3:2.21.21`
+AWS S3 的仓颉客户端, 由[普元信息技术股份有限公司](https://www.primeton.com/)开发实现并提供支持，功能特性参考Java实现 `software.amazon.awssdk:s3:2.21.21`
 
 ### 特性
 - 🚀 支持 AWS Signature Version 2
