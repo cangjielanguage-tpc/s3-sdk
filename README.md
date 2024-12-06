@@ -230,7 +230,7 @@ main() {
 
 #### 创建 S3Client - 使用 AWS Signature Version 2
 ``` cangjie
-from ...
+import ...
 import s3client.core.*
 
 main() {
@@ -244,7 +244,7 @@ main() {
 
 #### 创建 S3Client - 使用自定义 HttpClient
 ``` cangjie
-from ...
+import ...
 import s3client.core.*
 
 main() {
@@ -263,7 +263,7 @@ main() {
 
 #### 创建 S3Client - 使用自定义 Retryer
 ``` cangjie
-from ...
+import ...
 import std.time.Duration
 import s3client.core.*
 
