@@ -44,6 +44,14 @@ public interface S3XmlObject<T> {
     }
 }
 
+public class XmlAttr {
+    public XmlAttr(
+        public let name: String,
+        public let content: String
+    ) {
+    }
+}
+
 // https://e.gitee.com/HW-PLLab-pro/dashboard?issue=I9FP7X
 public class S3XmlElement <: ToString {
     /*
@@ -227,47 +235,53 @@ public class S3XmlElement <: ToString {
     }
 }
 
-class SaxParser <: SaxHandler {
-    /*
-     * 出现过以下这些问题:
-     * 1. IllegalArgumentException: XML txt cannot contain null character.
-            An exception has occurred:
-            IllegalArgumentException: XML txt cannot contain null character.
-                    at encoding/xml.XmlParser::parse(std/core::String)(encoding/xml\xml_parser.cj:0)
-                    at demo/default.S3XmlSaxParser::parse(std/core::String)(C:\Users\otyyy\Desktop\demo\src\main.cj:330)
-                    at demo/default.S3XmlElement::fromXml(std/core::String)(C:\Users\otyyy\Desktop\demo\src\main.cj:57)
-                    at demo/default.main()(C:\Users\otyyy\Desktop\demo\src\main.cj:13)
-     * 2. mux 错误, 就出现过一次, 没有保存栈
-     */
-    var root = S3XmlElement()
-    private var current = root
+// class SaxParser <: SaxHandler {
+//     /*
+//      * 出现过以下这些问题:
+//      * 1. IllegalArgumentException: XML txt cannot contain null character.
+//             An exception has occurred:
+//             IllegalArgumentException: XML txt cannot contain null character.
+//                     at encoding/xml.XmlParser::parse(std/core::String)(encoding/xml\xml_parser.cj:0)
+//                     at demo/default.S3XmlSaxParser::parse(std/core::String)(C:\Users\otyyy\Desktop\demo\src\main.cj:330)
+//                     at demo/default.S3XmlElement::fromXml(std/core::String)(C:\Users\otyyy\Desktop\demo\src\main.cj:57)
+//                     at demo/default.main()(C:\Users\otyyy\Desktop\demo\src\main.cj:13)
+//      * 2. mux 错误, 就出现过一次, 没有保存栈
+//      */
+//     var root = S3XmlElement()
+//     private var current = root
 
-    static func parse(xml: String): S3XmlElement {
-        let handler = SaxParser()
-        XmlParser(handler).parse(xml)
-        return handler.root._childs.getOrThrow()[0]
-    }
+//     static func parse(xml: String): S3XmlElement {
+//         let handler = SaxParser()
+//         XmlParser(handler).parse(xml)
+//         return handler.root._childs.getOrThrow()[0]
+//     }
 
-    public func startDocument(): Unit {
-    }
+//     public func startDocument(): Unit {
+//     }
 
-    public func endDocument(): Unit {
-    }
+//     public func endDocument(): Unit {
+//     }
 
-    public func startElement(name: String, attrs: ArrayList<XmlAttr>): Unit {
-        let child = S3XmlElement()
-        child._name = name
-        child._attrs = attrs
-        current.addChild(child)
-        current = child
-    }
+//     public func startElement(name: String, attrs: ArrayList<XmlAttr>): Unit {
+//         let child = S3XmlElement()
+//         child._name = name
+//         child._attrs = attrs
+//         current.addChild(child)
+//         current = child
+//     }
 
-    public func endElement(_: String): Unit {
-        current = current._parent.getOrThrow()
-    }
+//     public func endElement(_: String): Unit {
+//         current = current._parent.getOrThrow()
+//     }
 
-    public func characters(content: String): Unit {
-        current._content = content
+//     public func characters(content: String): Unit {
+//         current._content = content
+//     }
+// }
+
+class SaxParser {
+    static func parse(_: String): S3XmlElement {
+        throw UnsupportedException("The package 'encoding.xml.*' is removed from std lib since Cangjie 0.53.13")
     }
 }
 

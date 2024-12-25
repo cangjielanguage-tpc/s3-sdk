@@ -34,7 +34,7 @@ internal import std.reflect.{TypeInfo}
 internal import encoding.url.{URL, Form}
 internal import encoding.hex.{toHexString, fromHexString}
 internal import encoding.base64.{toBase64String}
-internal import encoding.xml.{XmlParser, SaxHandler, XmlElement, XmlAttr}
+// internal import encoding.xml.{XmlParser, SaxHandler, XmlElement, XmlAttr}
 internal import crypto.crypto.SecureRandom
 internal import crypto.digest.{MD5, SHA1, SHA256}
 internal import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
