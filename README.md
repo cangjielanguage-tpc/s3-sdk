@@ -5,7 +5,7 @@
 <div align="center">
     <img alt="" src="https://img.shields.io/badge/release-v0.1.0-brightgreen" style="display: inline-block;" />
     <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-    <img alt="" src="https://img.shields.io/badge/cjc-v0.53.13-brightgreen" style="display: inline-block;" />
+    <img alt="" src="https://img.shields.io/badge/cjc-v0.53.18-brightgreen" style="display: inline-block;" />
     <img alt="" src="https://img.shields.io/badge/cjcov-90%25-brightgreen" style="display: inline-block;" />
 </div>
 
@@ -164,7 +164,13 @@ AWS S3 的仓颉客户端, 由[普元信息技术股份有限公司](https://www
 
 ### 编译（Win/Linux）     
 ```shell
-cjpm build -V
+cjpm clean
+
+# 开发使用: 编译快(和--release相比), 可以看到宏展开后的代码
+cjpm build --debug -V
+
+# 发布使用: 编译慢(很慢), 运行快
+cjpm build --release -V
 ```
 
 ### 代码覆盖率     
