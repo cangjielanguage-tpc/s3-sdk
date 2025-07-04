@@ -9,7 +9,7 @@
 #### 编译/运行
 ```
 cjpm build -V
-export LD_LIBRARY_PATH=../../target/release/s3client:$CJ_STDX_PATH:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=../../target/release/s3client:$CANGJIE_STDX_PATH:$LD_LIBRARY_PATH
 export cjHeapSize=1GB
 target/release/bin/main --endpoint=http://localhost:9000 --accessKeyId=DxXnzPqzfWlU0XKWBCK3 --secretAccessKey=7rGzgiKaya5oBuRgKk4dlvnMGt36hZUpk9FOMlVB --connections=100 --threads=100 --loopCount=1000
 ```
