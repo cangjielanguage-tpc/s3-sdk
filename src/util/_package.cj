@@ -1,3 +1,4 @@
+
 /*
  * Copyright 2024 Primeton Information Technologies, Inc.
  *
@@ -16,17 +17,36 @@
 
 package s3client.util
 
-internal import std.core.{Iterable, Iterator}
-internal import std.collection.{ArrayList, Map, HashMap, EquatableCollection, map, collectString, collectArrayList}
-internal import std.collection.concurrent.{ConcurrentHashMap}
-internal import std.sync.{AtomicUInt64}
-internal import std.time.{DateTime, DateTimeFormat, Duration, DurationExtension, TimeZone}
-internal import std.io.{InputStream, OutputStream, ByteArrayStream, StringWriter, StringReader}
-internal import std.unicode.UnicodeExtension
-internal import std.format.Formatter
-internal import std.crypto.digest.{Digest}
-internal import std.reflect.{TypeInfo}
-internal import encoding.hex.{toHexString, fromHexString}
-internal import encoding.base64.{toBase64String}
-internal import crypto.crypto.SecureRandom
-internal import crypto.digest.{MD5, SHA1, SHA256}
+
+internal import std.collection.ArrayList
+internal import std.collection.Map
+internal import std.collection.HashMap
+internal import std.collection.EquatableCollection
+internal import std.collection.map
+internal import std.collection.collectString
+internal import std.collection.collectArrayList
+internal import std.collection.concurrent.ConcurrentHashMap
+internal import std.sync.AtomicUInt64
+internal import std.time.DateTime
+internal import std.time.DateTimeFormat
+internal import std.time.TimeZone
+internal import std.io.InputStream
+internal import std.io.OutputStream
+internal import std.io.ByteBuffer
+internal import std.io.StringWriter
+internal import std.io.StringReader
+internal import std.unicode.UnicodeRuneExtension
+internal import std.reflect.TypeInfo
+
+
+internal import stdx.crypto.crypto.SecureRandom
+internal import stdx.crypto.digest.HMAC
+internal import stdx.crypto.digest.MD5
+internal import stdx.crypto.digest.SHA1
+internal import stdx.crypto.digest.SHA256
+internal import stdx.crypto.digest.HashType
+internal import stdx.encoding.hex.toHexString
+internal import stdx.encoding.hex.fromHexString
+internal import stdx.encoding.base64.toBase64String
+
+

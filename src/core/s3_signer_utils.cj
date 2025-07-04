@@ -43,7 +43,7 @@ class S3SignerUtils {
         let kRegion = S3SignerUtils.hmacSha256(credentialsScope.region, kDate)
         let kService = S3SignerUtils.hmacSha256(credentialsScope.service, kRegion)
         let signingKey = S3SignerUtils.hmacSha256(S3Constants.AWS4_TERMINATOR, kService)
-        SIGNING_KEY_CACHE.put(cacheKey, (days, signingKey))
+        SIGNING_KEY_CACHE.add(cacheKey, (days, signingKey))
         return signingKey
     }
 

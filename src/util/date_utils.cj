@@ -50,18 +50,18 @@ public class DateUtils {
     public static func toStringRfc822(date: DateTime): String {
         // RFC1123: Tue, 12 Dec 2023 07:04:50 UTC
         // RFC822: Tue, 12 Dec 2023 07:04:50 GMT
-        let value = date.inUTC().toString(DateTimeFormat.RFC1123)
+        let value = date.inUTC().format(DateTimeFormat.RFC1123)
         return value.replace("UTC", "GMT")
     }
 
     public static func toStringIso8601(date: DateTime): String {
-        let value = date.inUTC().toString("yyyy-MM-ddTHH:mm:ss.S") + "Z"
+        let value = date.inUTC().format("yyyy-MM-ddTHH:mm:ss.S") + "Z"
         return value
     }
 
     public static func toStringMidnight(date: ?DateTime): ?String {
         return match (date) {
-            case Some(v) => v.inUTC().toString("yyyy-MM-dd") + "T00:00:00.000Z"
+            case Some(v) => v.inUTC().format("yyyy-MM-dd") + "T00:00:00.000Z"
             case None => None
         }
     }

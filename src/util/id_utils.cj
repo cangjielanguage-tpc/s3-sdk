@@ -30,7 +30,7 @@ public class IdUtils {
         let key = now.toUnixTimeStamp().toDays()
         let valueTuple = match (ID_CACHE.get(key)) {
             case Some(v) => v
-            case None => ID_CACHE.putIfAbsent(key, (now.toString("yyyyMMddHHmmss"), AtomicUInt64(0))) ?? ID_CACHE[key]
+            case None => ID_CACHE.addIfAbsent(key, (now.format("yyyyMMddHHmmss"), AtomicUInt64(0))) ?? ID_CACHE[key]
         }
         let id = valueTuple[0] + "-" + valueTuple[1].fetchAdd(1).toString()
         if (ID_CACHE.size > 1) {

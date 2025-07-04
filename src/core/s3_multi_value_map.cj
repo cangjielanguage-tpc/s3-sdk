@@ -102,20 +102,22 @@ class DefaultS3MultiValueMap<K, V> <: S3MultiValueMap<K, V> //
 
     public func add(key: K, value: V): Unit {
         let values = createIfAbsent(key)
-        values.append(value)
+        values.add(value)
     }
 
     public func addAll(key: K, values: Collection<V>) {
         let existingValues = createIfAbsent(key)
-        existingValues.appendAll(values)
+        existingValues.add(all: values)
     }
 
     public func set(key: K, value: V): Unit {
-        this.kvs.put(key, ArrayList<V>(value))
+        let values = ArrayList<V>()
+        values.add(value)
+        this.kvs.add(key, values)
     }
 
     public func setAll(key: K, values: Collection<V>): Unit {
-        this.kvs.put(key, collectArrayList(values))
+        this.kvs.add(key, collectArrayList(values))
     }
 
     public func remove(key: K): Unit {
@@ -123,7 +125,7 @@ class DefaultS3MultiValueMap<K, V> <: S3MultiValueMap<K, V> //
     }
 
     public func removeAll(keys: Collection<K>): Unit {
-        this.kvs.removeAll(keys)
+        this.kvs.remove(all: keys)
     }
 
     public func clear(): Unit {
@@ -135,7 +137,7 @@ class DefaultS3MultiValueMap<K, V> <: S3MultiValueMap<K, V> //
             case Some(values) => (values as ArrayList<V>).getOrThrow()
             case None =>
                 let values = ArrayList<V>()
-                kvs.put(key, values)
+                kvs.add(key, values)
                 values
         }
     }

@@ -69,7 +69,7 @@ Old Six
         let putReq = PutObjectRequest(
             bucket: bucket1,
             key: key,
-            expires: DateTime.now(),
+            expires: DateTime.nowUTC(),
             checksumAlgorithm: "SHA1",
             metadata: HashMap([("k1", "v1"), ("k2", "v2")])
         )

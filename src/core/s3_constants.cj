@@ -15,7 +15,6 @@
  */
 package s3client.core
 
-import s3client.macros.*
 
 /*
  * 绝大部分都是和 HTTP 请求有关
@@ -23,7 +22,7 @@ import s3client.macros.*
  * @date: 2023-11-20
  */
 public class S3Constants {
-    public static let MODULE_INFO = @MSdkModule["info"]()
+    public static let MODULE_INFO = "CJ-s3client"
     public static let INT32_MAX: Int32 = 0x7fffffff
     public static let CRLF_BYTES = [b'\r', b'\n']
 

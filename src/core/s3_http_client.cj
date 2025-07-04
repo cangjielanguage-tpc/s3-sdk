@@ -22,7 +22,7 @@ package s3client.core
  * @date: 2023-11-02
  */
 public interface S3HttpClient <: S3Closeable & ToString {
-    // 返回 HttpClient 具体底层实现的名称, 如 "net.http.Client"
+    // 返回 HttpClient 具体底层实现的名称, 如 "stdx.net.http.Client"
     prop name: String
 
     func call(s3HttpReq: S3HttpRequest): S3HttpResponse
@@ -48,7 +48,7 @@ public class DefaultS3HttpClient <: S3HttpClient {
 
     public prop name: String {
         get() {
-            return "net.http.Client"
+            return "stdx.net.http.Client"
         }
     }
 

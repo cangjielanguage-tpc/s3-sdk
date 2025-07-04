@@ -164,9 +164,10 @@ class V4S3Signer <: S3Signer {
             }
             let _k = S3HttpUtils.urlEncode(k)
             let _values = values |> map<String, String>(S3HttpUtils.urlEncode) |> collectArrayList<String>
-            result.append((_k, _values))
+            result.add((_k, _values))
         }
-        result.sortBy(stable: true, comparator: {t1: (String, Collection<String>), t2: (String, Collection<String>) => t1[0].compare(t2[0])})
+        sort(result, stable: true,
+            by: {t1: (String, Collection<String>), t2: (String, Collection<String>) => t1[0].compare(t2[0])})
         return result
     }
 
@@ -185,9 +186,10 @@ class V4S3Signer <: S3Signer {
             if (IGNORE_HEADERS.contains(name)) {
                 continue
             }
-            result.append((name, values))
+            result.add((name, values))
         }
-        result.sortBy(stable: true, comparator: {t1: (String, Collection<String>), t2: (String, Collection<String>) => t1[0].compare(t2[0])})
+        sort(result, stable: true,
+            by: {t1: (String, Collection<String>), t2: (String, Collection<String>) => t1[0].compare(t2[0])})
         return result
     }
 

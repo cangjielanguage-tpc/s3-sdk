@@ -83,7 +83,7 @@ public class PaginatorObjectMultipartTest {
                 etag: uploadRsp.etag,
                 checksumSHA256: uploadRsp.checksumSHA256
             )
-            completedParts.append(completedPart)
+            completedParts.add(completedPart)
         }
 
         // ----------------------------

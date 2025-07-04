@@ -56,7 +56,7 @@ public class S3ResponseMetadata <: ToString {
             // 外面调用的人需要知道key的正确大小写
             let name = StringUtils.toLowerCase(k)
             let value = values.iterator().next().getOrDefault({=> ""}) // TODO 只取第一个, java版本也是这样, 不确定有没有问题
-            metadata.put(name, value)
+            metadata.add(name, value)
         }
         this.metadata = metadata
     }

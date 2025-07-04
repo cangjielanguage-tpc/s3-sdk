@@ -38,11 +38,11 @@ public class WaiterTest {
     @TestCase
     public func test1(): Unit {
         println("======= waitUntilBucketExists")
-        let begin = DateTime.nowUTC()
+        let beginTime = DateTime.nowUTC()
         let rsp1 = s3.waitUntilBucketExists(HeadBucketRequest(bucket: "bucket-2024"), Duration.second * 3)
         println(rsp1)
         @Expect(rsp1, false)
-        println(Duration.since(begin))
+        println(DateTime.nowUTC() - beginTime)
 
         println("======= waitUntilBucketNotExists")
         let rsp2 = s3.waitUntilBucketNotExists(HeadBucketRequest(bucket: "bucket-2024"), Duration.second * 3)

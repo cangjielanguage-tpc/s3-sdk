@@ -59,7 +59,7 @@ public class S3HttpResponse <: ToString {
 }
 
 public class S3HttpResponseBuilder {
-    private static let EMPTY_BODY_STREAM = ByteArrayStream(0)
+    private static let EMPTY_BODY_STREAM = ByteBuffer(0)
     var request: ?S3HttpRequest = None
     var protocol: Protocol = Protocol.HTTP1_1
     var statusCode: UInt16 = HttpStatusCode.STATUS_OK

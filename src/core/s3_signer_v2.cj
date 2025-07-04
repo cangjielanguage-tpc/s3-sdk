@@ -139,21 +139,21 @@ class V2S3Signer <: S3Signer {
                 name.startsWith("x-amz-")) {
                 let valuesString = values |> map<String, String>(StringUtils.trim) |> collectString<String>(
                     delimiter: ",")
-                headers.put(name, valuesString)
+                headers.add(name, valuesString)
             }
         }
         if (headers.contains("x-amz-date")) {
-            headers.put("date", "")
+            headers.add("date", "")
         }
         match (headers.remove("xx-presigned-expires")) {
-            case Some(expires) => headers.put("date", expires)
+            case Some(expires) => headers.add("date", expires)
             case None => ()
         }
         if (!headers.contains("content-type")) {
-            headers.put("content-type", "")
+            headers.add("content-type", "")
         }
         if (!headers.contains("content-md5")) {
-            headers.put("content-md5", "")
+            headers.add("content-md5", "")
         }
 
         for ((k, values) in request.getQueryParams()) {
@@ -161,14 +161,14 @@ class V2S3Signer <: S3Signer {
                 continue
             }
             let valuesString = values |> map<String, String>(StringUtils.trim) |> collectString<String>(delimiter: ",")
-            headers.put(k, valuesString)
+            headers.add(k, valuesString)
         }
 
         let canonicalHeaders = ArrayList<(String, String)>()
         for ((k, v) in headers) {
-            canonicalHeaders.append((k, v))
+            canonicalHeaders.add((k, v))
         }
-        canonicalHeaders.sortBy(stable: true, comparator: {t1: (String, String), t2: (String, String) => t1[0].compare(t2[0])})
+        sort(canonicalHeaders, stable: true, by: {t1: (String, String), t2: (String, String) => t1[0].compare(t2[0])})
 
         let sb = StringBuilder()
         for ((k, v) in canonicalHeaders) {
@@ -231,9 +231,9 @@ class V2S3Signer <: S3Signer {
                     k + "=" + v
                 }
             } |> collectString<String>(delimiter: "&")
-            canonicaParams.append((k, valuesString))
+            canonicaParams.add((k, valuesString))
         }
-        canonicaParams.sortBy(stable: true, comparator: {t1: (String, String), t2: (String, String) => t1[0].compare(t2[0])})
+        sort(canonicaParams, stable: true, by: {t1: (String, String), t2: (String, String) => t1[0].compare(t2[0])})
 
         let sb = StringBuilder()
         var isFirst = true

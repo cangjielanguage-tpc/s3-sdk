@@ -122,7 +122,7 @@ class ChunkedInputStream <: InputStream & S3Closeable {
     }
 
     private static func getChunk(stream: InputStream, checksum: S3Checksum, chunkDataLength: Int64): Chunk {
-        let data = Array<Byte>(chunkDataLength, item: 0)
+        let data = Array<Byte>(chunkDataLength, repeat: 0)
         let read = stream.read(data)
         let chunk = Chunk(data.slice(0, read), checksum)
         return chunk
@@ -130,7 +130,7 @@ class ChunkedInputStream <: InputStream & S3Closeable {
 }
 
 class Chunk {
-    private let stream: ByteArrayStream
+    private let stream: ByteBuffer
     private let checksum: S3Checksum
     public let isLast: Bool
     public prop remainLength: Int64 {
@@ -146,7 +146,7 @@ class Chunk {
             checksum.update(data)
             // data.size.format("x") 16进制表示的数据长度
             let dataLengthBytes = StringUtils.toByteArray(data.size.format("x"))
-            stream = ByteArrayStream(
+            stream = ByteBuffer(
                 dataLengthBytes.size + S3Constants.CRLF_BYTES.size + data.size + S3Constants.CRLF_BYTES.size)
             stream.write(dataLengthBytes)
             stream.write(S3Constants.CRLF_BYTES)
@@ -156,7 +156,7 @@ class Chunk {
             let trailer = StringUtils.toLowerCase(S3Constants.CHECKSUM_ + checksum.algorithm.name) + ":" +
                 checksum.resultAsBase64()
             let dataLengthBytes = StringUtils.toByteArray("0")
-            stream = ByteArrayStream()
+            stream = ByteBuffer()
             stream.write(dataLengthBytes)
             stream.write(S3Constants.CRLF_BYTES)
             stream.write(StringUtils.toByteArray(trailer))

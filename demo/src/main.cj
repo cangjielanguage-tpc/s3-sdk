@@ -1,6 +1,4 @@
-package s3client4cj_demo
-import std.time.Duration
-import std.sync.sleep
+package s3client_demo
 import s3client.*
 import s3client.action.*
 import s3client.core.*
@@ -9,7 +7,7 @@ main(): Int64 {
     let s3 = S3Client.builder() //
         .endpoint("http://127.0.0.1:9000") //
         .forcePathStyle(true) // 本地 minio 需要
-        .credentials("7TqWZaaRE8IZuzjXKctd", "Oe16N435sZZtXM9qXs59Yo6v5JvOAmNvGZTvpzkX") //
+        .credentials("DxXnzPqzfWlU0XKWBCK3", "7rGzgiKaya5oBuRgKk4dlvnMGt36hZUpk9FOMlVB") //
         .build()
 
     let bucket = "async-oldsix"

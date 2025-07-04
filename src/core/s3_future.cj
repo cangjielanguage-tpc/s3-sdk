@@ -86,7 +86,7 @@ public class S3Future<V> {
             } else if (ns == 0) {
                 return async_future.getOrThrow().tryGet()
             } else {
-                return async_future.getOrThrow().get(ns)
+                return async_future.getOrThrow().get(Duration.nanosecond * ns)
             }
         }
     }

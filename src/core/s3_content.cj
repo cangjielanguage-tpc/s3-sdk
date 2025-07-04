@@ -46,18 +46,15 @@ public interface S3Content <: S3Closeable & ToString {
     }
 
     func toFile(path: Path, overwrite: Bool): Unit {
-        if (!File.exists(path)) {
-            match (path.directoryName) {
-                case Some(v) => if (!Directory.exists(v)) {
-                    Directory.create(v, recursive: true)
-                }
-                case None => ()
+        if (!exists(path)) {
+            if (!exists(path.parent)) {
+                Directory.create(path.parent, recursive: true)
             }
         }
         let option = if (overwrite) {
-            OpenOption.CreateOrTruncate(true)
+            OpenMode.Write
         } else {
-            OpenOption.Create(true)
+            OpenMode.Append
         }
         try (file = File(path, option)) {
             // File.create(path)
@@ -217,7 +214,7 @@ class ByteArrayContent <: S3Content {
     }
 
     public func stream(): InputStream {
-        let stream = ByteArrayStream()
+        let stream = ByteBuffer()
         stream.write(bytes)
         return stream
     }
@@ -255,7 +252,7 @@ class FileContent <: S3Content {
 
     public init(path: Path, contentType: ?String) {
         this.path = path
-        this._contentLength = FileInfo(path).length
+        this._contentLength = FileInfo(path).size
         this._contentType = contentType.getOrDefault({=> S3MimeType.getMimeType(path)})
     }
 
@@ -269,7 +266,7 @@ class FileContent <: S3Content {
 
     public func stream(): InputStream {
         closeCurrentStream()
-        this.currentStream = File(path, OpenOption.Open(true, false))
+        this.currentStream = File(path, OpenMode.Read)
         return this.currentStream.getOrThrow()
     }
 

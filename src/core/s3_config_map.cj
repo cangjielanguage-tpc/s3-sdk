@@ -26,7 +26,11 @@ public interface S3ConfigMap <: ToString {
 
     func add(configMap: ?S3ConfigMap): S3ConfigMap {
         return match (configMap) {
-            case Some(v) => CompositeConfigMap(ArrayList<S3ConfigMap>(this, v))
+            case Some(v) =>
+                let list = ArrayList<S3ConfigMap>()
+                list.add(this)
+                list.add(v)
+                CompositeConfigMap(list)
             case None => this
         }
     }
@@ -43,8 +47,8 @@ class CompositeConfigMap <: S3ConfigMap {
     public init(configMaps: ArrayList<S3ConfigMap>) {
         for (configMap in configMaps) {
             match (configMap as CompositeConfigMap) {
-                case Some(v) => this.configMaps.appendAll(v.configMaps)
-                case None => this.configMaps.append(configMap)
+                case Some(v) => this.configMaps.add(all: v.configMaps)
+                case None => this.configMaps.add(configMap)
             }
         }
     }
@@ -71,7 +75,7 @@ class ReadableConfigMap <: S3ConfigMap {
     private let kvs = HashMap<String, Any>()
 
     public init(kvs: Map<String, Any>) {
-        this.kvs.putAll(kvs)
+        this.kvs.add(all: kvs)
     }
 
     public func get(key: String): ?Any {
@@ -123,9 +127,11 @@ public class S3ConfigKey<T> <: ToString {
 
     public func get(configMap: S3ConfigMap): ?T {
         match (configMap.get(this.qname)) {
-            case Some(v) => this.cast_fn(v).getOrThrow() {
-                IllegalArgumentException("Cast [${this}] to expected type failed")
-            }
+            case Some(v) => this
+                .cast_fn(v)
+                .getOrThrow() {
+                    IllegalArgumentException("Cast [${this}] to expected type failed")
+                }
             case None => Option<T>.None
         }
     }

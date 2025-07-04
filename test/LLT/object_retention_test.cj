@@ -40,7 +40,7 @@ public class ObjectRetentionTest {
         printTestCase("testObject_retention")
         let retention = ObjectLockRetention(
             mode: "GOVERNANCE",
-            retainUntilDate: DateTime.now() + Duration.day * 365
+            retainUntilDate: DateTime.nowUTC() + Duration.day * 365
         )
         println(retention.toXml())
         let putReq = PutObjectRetentionRequest(

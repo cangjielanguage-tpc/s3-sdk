@@ -15,9 +15,8 @@
  */
 
 package benchmark_simple
-import std.sync.sleep
 import std.collection.{Map, HashMap, ArrayList, LinkedList, forEach, collectString, collectArrayList, map}
-import std.time.{DateTime, Duration, DurationExtension, TimeZone}
+import std.time.{DateTime, TimeZone}
 
 import s3client.*
 import s3client.action.*
@@ -53,7 +52,7 @@ func testGetObjectAcl(): Unit {
         )
         // println(rsp.owner.id)
     }
-    println("===== GetObjectAcl: ${Duration.since(beginTime)}")
+    println("===== GetObjectAcl: ${DateTime.nowUTC() - beginTime}")
 }
 
 func testPutObjectAcl(): Unit {
@@ -79,7 +78,7 @@ func testPutObjectAcl(): Unit {
         )
         // println(rsp.requestCharged)
     }
-    println("===== PutObjectAcl: ${Duration.since(beginTime)}")
+    println("===== PutObjectAcl: ${DateTime.nowUTC() - beginTime}")
 }
 
 func testListObjectsV2Paginator(): Unit {
@@ -91,7 +90,7 @@ func testListObjectsV2Paginator(): Unit {
             count += rsp.contents?.size ?? 0
         }
     }
-    println("===== ListObjectsV2Paginator: ${Duration.since(beginTime)}")
+    println("===== ListObjectsV2Paginator: ${DateTime.nowUTC() - beginTime}")
 }
 
 class MockHttpClient <: S3HttpClient {

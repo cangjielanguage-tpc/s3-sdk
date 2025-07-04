@@ -117,7 +117,7 @@ public abstract class AbstractS3Action<REQ, RSP> <: S3Action<REQ, RSP> where REQ
 
     private func doExecute(ctxName: String): (RSP, S3Content) {
         S3RequestContext.create(ctxName)
-        let beginTime = DateTime.now()
+        let beginTime = DateTime.nowUTC()
         let metricCollection_1 = createMetricCollection()
         var isOk = false
         try {
@@ -151,7 +151,7 @@ public abstract class AbstractS3Action<REQ, RSP> <: S3Action<REQ, RSP> where REQ
             throw ex
         } finally {
             metricCollection_1.addRecord(S3Metrics.API_CALL_SUCCESSFUL.name, isOk)
-            metricCollection_1.addRecord(S3Metrics.API_CALL_DURATION.name, Duration.since(beginTime))
+            metricCollection_1.addRecord(S3Metrics.API_CALL_DURATION.name, DateTime.nowUTC() - beginTime)
             publishMetricCollection(metricCollection_1)
             S3RequestContext.clear()
         }

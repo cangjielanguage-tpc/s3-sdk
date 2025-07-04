@@ -112,7 +112,7 @@ public class S3XmlElement <: ToString {
                 let v = ArrayList<S3XmlElement>(4)
                 _childs = v
                 v
-        }.append(child)
+        }.add(child)
     }
 
     func addAttr(name: String, value: String): Unit {
@@ -122,7 +122,7 @@ public class S3XmlElement <: ToString {
                 let v = ArrayList<XmlAttr>(4)
                 _attrs = v
                 v
-        }.append(XmlAttr(name, value))
+        }.add(XmlAttr(name, value))
     }
 
     public func toString(): String {
@@ -184,7 +184,7 @@ public class S3XmlElement <: ToString {
         if (let Some(childs) <- _childs) {
             for (child in childs) {
                 if (child._name == name) {
-                    result.append(child)
+                    result.add(child)
                 }
             }
         }
@@ -196,7 +196,7 @@ public class S3XmlElement <: ToString {
         if (let Some(childs) <- _childs) {
             for (child in childs) {
                 if (child._name == name) {
-                    contents.append(child._content)
+                    contents.add(child._content)
                 }
             }
         }
@@ -206,7 +206,7 @@ public class S3XmlElement <: ToString {
     public func childs<T>(name: String, action: (S3XmlElement) -> T): ArrayList<T> {
         let result = ArrayList<T>()
         for (child in childs(name)) {
-            result.append(action(child))
+            result.add(action(child))
         }
         return result
     }
@@ -227,52 +227,6 @@ public class S3XmlElement <: ToString {
     }
 }
 
-@When[cjc_version < "0.53.13"]
-class SaxParser <: SaxHandler {
-    /*
-     * 出现过以下这些问题:
-     * 1. IllegalArgumentException: XML txt cannot contain null character.
-            An exception has occurred:
-            IllegalArgumentException: XML txt cannot contain null character.
-                    at encoding/xml.XmlParser::parse(std/core::String)(encoding/xml\xml_parser.cj:0)
-                    at demo/default.S3XmlSaxParser::parse(std/core::String)(C:\Users\otyyy\Desktop\demo\src\main.cj:330)
-                    at demo/default.S3XmlElement::fromXml(std/core::String)(C:\Users\otyyy\Desktop\demo\src\main.cj:57)
-                    at demo/default.main()(C:\Users\otyyy\Desktop\demo\src\main.cj:13)
-     * 2. mux 错误, 就出现过一次, 没有保存栈
-     */
-    var root = S3XmlElement()
-    private var current = root
-
-    static func parse(xml: String): S3XmlElement {
-        let handler = SaxParser()
-        XmlParser(handler).parse(xml)
-        return handler.root._childs.getOrThrow()[0]
-    }
-
-    public func startDocument(): Unit {
-    }
-
-    public func endDocument(): Unit {
-    }
-
-    public func startElement(name: String, attrs: ArrayList<XmlAttr>): Unit {
-        let child = S3XmlElement()
-        child._name = name
-        child._attrs = attrs
-        current.addChild(child)
-        current = child
-    }
-
-    public func endElement(_: String): Unit {
-        current = current._parent.getOrThrow()
-    }
-
-    public func characters(content: String): Unit {
-        current._content = content
-    }
-}
-
-@When[cjc_version >= "0.53.13"]
 public class XmlAttr {
     public XmlAttr(
         public let name: String,
@@ -281,10 +235,9 @@ public class XmlAttr {
     }
 }
 
-@When[cjc_version >= "0.53.13"]
 class SaxParser {
     static func parse(_: String): S3XmlElement {
-        throw UnsupportedException("The package 'encoding.xml.*' is removed from std lib since Cangjie 0.53.13")
+        throw UnsupportedException("The package 'stdx.encoding.xml.*' is removed from std lib since Cangjie 0.53.13")
     }
 }
 
@@ -325,30 +278,31 @@ class SimpleParser {
                 }
             } else {
                 match (cb) {
-                    case b'<' => if (xml[pos] == b'?' && subsequent(xml, pos, "?xml")) {
-                        // 声明: <?xml version="1.0" encoding="UTF-8"?>
-                        pos = skip(xml, pos, "?>")
-                    } else if (xml[pos] == b'!' && subsequent(xml, pos, "!--")) {
-                        // 注释: <!-- -->
-                        pos = skip(xml, pos, "-->")
-                    } else if (xml[pos] == b'/') {
-                        // 结束节点: </foo>
-                        if ((current._childs?.size ?? 0) == 0) {
-                            // 没有子节点的情况下, 才猜测前面可能有content
-                            // 如果有子节点, 这种content基本就是换行以及缩进空格
-                            current._content = unescape(xml[tokenBegin..pos - 1])
+                    case b'<' =>
+                        if (xml[pos] == b'?' && subsequent(xml, pos, "?xml")) {
+                            // 声明: <?xml version="1.0" encoding="UTF-8"?>
+                            pos = skip(xml, pos, "?>")
+                        } else if (xml[pos] == b'!' && subsequent(xml, pos, "!--")) {
+                            // 注释: <!-- -->
+                            pos = skip(xml, pos, "-->")
+                        } else if (xml[pos] == b'/') {
+                            // 结束节点: </foo>
+                            if ((current._childs?.size ?? 0) == 0) {
+                                // 没有子节点的情况下, 才猜测前面可能有content
+                                // 如果有子节点, 这种content基本就是换行以及缩进空格
+                                current._content = unescape(xml[tokenBegin..pos - 1])
+                            }
+                            current = current._parent.getOrThrow()
+                            pos = skip(xml, pos, ">")
+                            tokenType = TOKEN_TYPE_ELEMENT_END
+                        } else {
+                            // 开始节点
+                            let child = S3XmlElement()
+                            current.addChild(child)
+                            current = child
+                            tokenType = TOKEN_TYPE_ELEMENET_START
+                            tokenBegin = pos
                         }
-                        current = current._parent.getOrThrow()
-                        pos = skip(xml, pos, ">")
-                        tokenType = TOKEN_TYPE_ELEMENT_END
-                    } else {
-                        // 开始节点
-                        let child = S3XmlElement()
-                        current.addChild(child)
-                        current = child
-                        tokenType = TOKEN_TYPE_ELEMENET_START
-                        tokenBegin = pos
-                    }
                     case b'>' =>
                         if (tokenType == TOKEN_TYPE_ELEMENET_START) {
                             if (current._name == "") {
@@ -357,39 +311,42 @@ class SimpleParser {
                         }
                         tokenBegin = pos
                         tokenType = TOKEN_TYPE_UNKONWN // 加个闭合的token type??
-                    case b'/' => if (xml[pos] == b'>') {
-                        // 结束节点: <foo />
-                        if (current._name == "") {
-                            // 说明结束节点没有空格 <foo/>, 如果有空格, 就会走到 case ' ' 
-                            current._name = xml[tokenBegin..pos - 2]
-                        }
-                        current = current._parent.getOrThrow()
-                        tokenType = TOKEN_TYPE_ELEMENT_END
-                        tokenBegin = pos
-                    }
-                    case b' ' => if (tokenType == TOKEN_TYPE_ELEMENET_START) {
-                        // 开始节点带空格: <foo a="b", 或者<foo />
-                        if (current._name == "") {
-                            // 防止多属性会重复设置节点名称
-                            current._name = xml[tokenBegin..pos - 1].trimAscii() //设置节点名, 可能是先换行, 再有空格
-                        }
-                        tokenBegin = pos
-                    }
-                    case b'=' => if (tokenType == TOKEN_TYPE_ELEMENET_START) {
-                        tokenType = TOKEN_TYPE_ATTR
-                        let next = xml[pos] // 可能会有空格
-                        if (next == b'\'') {
-                            quotes = next
-                            attrName = xml[tokenBegin..pos - 1]
+                    case b'/' =>
+                        if (xml[pos] == b'>') {
+                            // 结束节点: <foo />
+                            if (current._name == "") {
+                                // 说明结束节点没有空格 <foo/>, 如果有空格, 就会走到 case ' ' 
+                                current._name = xml[tokenBegin..pos - 2]
+                            }
+                            current = current._parent.getOrThrow()
+                            tokenType = TOKEN_TYPE_ELEMENT_END
                             tokenBegin = pos
-                            pos++
-                        } else if (next == b'"') {
-                            quotes = next
-                            attrName = xml[tokenBegin..pos - 1]
-                            tokenBegin = pos
-                            pos++
                         }
-                    }
+                    case b' ' =>
+                        if (tokenType == TOKEN_TYPE_ELEMENET_START) {
+                            // 开始节点带空格: <foo a="b", 或者<foo />
+                            if (current._name == "") {
+                                // 防止多属性会重复设置节点名称
+                                current._name = xml[tokenBegin..pos - 1].trimAscii() //设置节点名, 可能是先换行, 再有空格
+                            }
+                            tokenBegin = pos
+                        }
+                    case b'=' =>
+                        if (tokenType == TOKEN_TYPE_ELEMENET_START) {
+                            tokenType = TOKEN_TYPE_ATTR
+                            let next = xml[pos] // 可能会有空格
+                            if (next == b'\'') {
+                                quotes = next
+                                attrName = xml[tokenBegin..pos - 1]
+                                tokenBegin = pos
+                                pos++
+                            } else if (next == b'"') {
+                                quotes = next
+                                attrName = xml[tokenBegin..pos - 1]
+                                tokenBegin = pos
+                                pos++
+                            }
+                        }
                     case _ => ()
                 }
             }

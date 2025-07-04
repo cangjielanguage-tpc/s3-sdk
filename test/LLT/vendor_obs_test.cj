@@ -14,13 +14,14 @@
  * limitations under the License.
  */
 
+import std.core.{Duration}
 import std.unittest.*
 import std.unittest.testmacro.*
-import std.time.{DateTime, Duration, DurationExtension, TimeZone}
+import std.time.{DateTime, TimeZone}
 import std.collection.{ArrayList, HashMap, forEach}
-import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
+import stdx.net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
     HttpStatusCode}
-import net.tls.*
+import stdx.net.tls.*
 import s3client.*
 import s3client.action.*
 import s3client.core.*
@@ -59,14 +60,14 @@ public class ObsTest {
     public func _test(): Unit {
         println("===== ObsTest =====")
         let s3 = S3Client.builder() //
-            .credentials("1", "2") //
+            .credentials("KOY6YMZKO70ZF3XO324E", "E2bYQFSlhXtMWee4YEPcpB4oxeaZ2K5Bms296B9o") //
             .endpoint("https://obs.cn-east-3.myhuaweicloud.com") //
             .region(
             S3Region.of("cn-east-3")) // 必需设置
                 .signer(S3Signer.v4()) // v2/v4 都支持
                 .trailingChecksum(false) //
                 .build()
-
+        print(s3)
         s3.createBucket(CreateBucketRequest(bucket: "bucket-99"))
         let putObjRsp = s3.putObject(
             PutObjectRequest(

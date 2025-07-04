@@ -117,11 +117,11 @@ public class CredentialsScope <: ToString {
     }
 
     public func date(): String {
-        return instant.inUTC().toString("yyyyMMdd")
+        return instant.inUTC().format("yyyyMMdd")
     }
 
     public func dateTime(): String {
-        return instant.inUTC().toString("yyyyMMddTHHmmss") + "Z"
+        return instant.inUTC().format("yyyyMMddTHHmmss") + "Z"
     }
 
     public func scope(): String {

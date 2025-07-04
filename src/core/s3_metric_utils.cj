@@ -27,9 +27,9 @@ public class S3MetricUtils {
             return fn()
         }
         try {
-            let beginTime = DateTime.now()
+            let beginTime = DateTime.nowUTC()
             let result = fn()
-            collection.addRecord(metric, Duration.since(beginTime))
+            collection.addRecord(metric, DateTime.nowUTC() - beginTime)
             return result
         } catch (ex: Exception) {
             collection.addRecord(

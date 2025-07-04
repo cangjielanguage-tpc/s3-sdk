@@ -15,10 +15,9 @@
  */
 
 internal import std.collection.{ArrayList, HashMap, forEach}
-internal import std.time.{DateTime, Duration, DurationExtension}
-internal import std.fs.{Path, File, OpenOption}
-internal import std.sync.sleep
-internal import std.log.{Logger, SimpleLogger, LogLevel}
+internal import std.time.{DateTime}
+internal import std.fs.{Path, File, OpenMode}
+internal import stdx.log.{Logger, LogLevel}
 internal import std.console.*
 
 internal import s3client.*
@@ -33,13 +32,13 @@ internal import s3client.util.*
  */
 func loadConfig(): HashMap<String, String> {
     let config = HashMap<String, String>()
-    let file = File("./_config.properties", OpenOption.Open(true, false))
+    let file = File("./_config.properties", OpenMode.Read)
     for (line in IOUtils.readLines(file)) {
         if (StringUtils.isBlank(line)) {
             continue
         }
         let kv = StringUtils.split(line, "=")
-        config.put(StringUtils.trim(kv[0]), StringUtils.trim(kv[1]))
+        config.add(StringUtils.trim(kv[0]), StringUtils.trim(kv[1]))
     }
     println(config)
     return config

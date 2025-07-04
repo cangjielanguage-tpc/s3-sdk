@@ -25,7 +25,7 @@ public class IOUtils {
     private static let BUFFER_SIZE = 4096
     public static let LINE_SEPARATOR = {
         =>
-        let bas = ByteArrayStream(2)
+        let bas = ByteBuffer(2)
         let sw = StringWriter(bas)
         sw.writeln()
         sw.flush()
@@ -33,17 +33,17 @@ public class IOUtils {
     }()
 
     public static func copyToBytes(input: InputStream): Array<Byte> {
-        let output = ByteArrayStream()
+        let output = ByteBuffer()
         copyToStream(input, output)
         return output.bytes()
     }
 
     public static func copyToString(input: InputStream): String {
-        match (input as ByteArrayStream) {
+        match (input as ByteBuffer) {
             case Some(bas) => return String.fromUtf8(bas.bytes())
             case None => ()
         }
-        let output = ByteArrayStream()
+        let output = ByteBuffer()
         copyToStream(input, output)
         return String.fromUtf8(output.bytes())
     }
@@ -56,7 +56,7 @@ public class IOUtils {
 
     public static func readAndDo(input: InputStream, action: (Array<Byte>) -> Unit): Int64 {
         var size = 0
-        let buffer = Array<Byte>(BUFFER_SIZE, item: 0)
+        let buffer = Array<Byte>(BUFFER_SIZE, repeat: 0)
         var read = 0
         do {
             read = input.read(buffer)
@@ -72,7 +72,7 @@ public class IOUtils {
         while (true) {
             let line = reader.readln()
             match (line) {
-                case Some(v) => lines.append(v)
+                case Some(v) => lines.add(v)
                 case None => break
             }
         }

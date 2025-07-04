@@ -87,11 +87,11 @@ public class S3Retryer<V> {
             // 其实 maxAttempts 和 timeout 都可以在 retryPolicy 里处理掉
             let delay = backoffPolicy(attemptWithResult)
             sleep(delay)
-            if (attempt.timeout > Duration.Zero && Duration.since(attempt.firstAttemptTime) > attempt.timeout) {
+            if (attempt.timeout > Duration.Zero && (DateTime.nowUTC() - attempt.firstAttemptTime) > attempt.timeout) {
                 return attempt.withException(
                     ApiCallAttemptTimeoutException(
-                    "retryer timeout: ${attempt.timeout}, actual duration: ${Duration.since(attempt.firstAttemptTime)}") //
-                )
+                        "retryer timeout: ${attempt.timeout}, actual duration: ${DateTime.nowUTC() - attempt.firstAttemptTime}") //
+                        )
             }
             return attemptCall(attempt.nextAttempt(delay), fn)
         } else {

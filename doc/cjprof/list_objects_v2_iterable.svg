@@ -1407,7 +1407,7 @@
 <text x="42.64" y="177.00"></text>
 </g>
 <g>
-<title>HMac::init(std/core::Array&lt;UInt8&gt;, ()-&gt; std/crypto.digest::Digest) (154 samples, 0.29%)</title>
+<title>HMac::init(std/core::Array&lt;UInt8&gt;, ()-&gt; std/stdx.crypto.digest::Digest) (154 samples, 0.29%)</title>
 <rect x = "36.73" y="197.00" width="3.37" height="15.00" fill="rgb(224,121,25)" rx="2" ry="2"/>
 <text x="39.73" y="209.00"></text>
 </g>

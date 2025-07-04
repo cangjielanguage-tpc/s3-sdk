@@ -45,7 +45,7 @@ public class LoggingS3MetricPublisher <: S3MetricPublisher {
     }
 
     public func publish(collection: S3MetricCollection): Unit {
-        if (!LOGGER.isEnabled(level)) {
+        if (!LOGGER.enabled(level)) {
             return
         }
         match (format) {
@@ -57,7 +57,7 @@ public class LoggingS3MetricPublisher <: S3MetricPublisher {
     private func toPrettyString(collection: S3MetricCollection, indent: Int64): String {
         let records = ArrayList<String>()
         for (r in collection.getRecords()) {
-            records.append("${r.metric} = ${r.value}")
+            records.add("${r.metric} = ${r.value}")
         }
 
         let maxLen = getMaxLen(records)
@@ -93,12 +93,16 @@ public class LoggingS3MetricPublisher <: S3MetricPublisher {
     private static func getMaxLen(strings: ArrayList<String>): Int64 {
         var maxLen = 0
         for (str in strings) {
-            maxLen = max(maxLen, str.size)
+            maxLen = if (maxLen > str.size) {
+                maxLen
+            } else {
+                str.size
+            }
         }
         return maxLen
     }
 
     private static func pad(str: String, length: Int64): String {
-        return str.padRight(length)
+        return str.padEnd(length)
     }
 }

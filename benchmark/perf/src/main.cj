@@ -15,12 +15,12 @@
  */
 
 package benchmark_perf
-import std.sync.sleep
+
 import std.collection.{Map, HashMap, ArrayList, LinkedList, forEach, collectString, collectArrayList, map}
-import std.time.{DateTime, Duration, DurationExtension, TimeZone}
-import std.sync.{AtomicBool, AtomicInt64, Barrier, SyncCounter, sleep}
+import std.time.{DateTime, TimeZone}
+import std.sync.{AtomicBool, AtomicInt64, Barrier, SyncCounter}
 import std.argopt.ArgOpt
-import std.os.getArgs
+import std.process.Process
 import std.convert.*
 import s3client.*
 import s3client.action.*
@@ -34,32 +34,32 @@ import s3client.core.*
 main(): Int64 {
 
     // 参数处理
-    let argOpt = ArgOpt(getArgs(), "", //
+    let argOpt = ArgOpt(Process.current.arguments, "", //
         ["endpoint=", "accessKeyId=", "secretAccessKey=", "connections=", "threads=", "loopCount="])
     let endpoint = argOpt.getArg("endpoint").getOrDefault({=> "http://127.0.0.1:9000"})
     let accessKeyId = argOpt.getArg("accessKeyId").getOrThrow({=> NoneValueException("Missing accessKeyId")})
-    let secretAccessKey = argOpt.getArg("secretAccessKey").getOrThrow(
-        {=> NoneValueException("Missing secretAccessKey")})
+    let secretAccessKey = argOpt
+        .getArg("secretAccessKey")
+        .getOrThrow({=> NoneValueException("Missing secretAccessKey")})
     let connections = Int64.parse(argOpt.getArg("connections").getOrDefault({=> "100"}))
     let threads = Int64.parse(argOpt.getArg("threads").getOrDefault({=> "100"}))
     let loopCount = Int64.parse(argOpt.getArg("loopCount").getOrDefault({=> "1000"}))
 
     println(
-        "Running with: --endpoint=${endpoint} --accessKeyId=${accessKeyId} --secretAccessKey=${secretAccessKey} --connections=${connections} --threads=${threads} --loopCount=${loopCount}"
-    )
+        "Running with: --endpoint=${endpoint} --accessKeyId=${accessKeyId} --secretAccessKey=${secretAccessKey} --connections=${connections} --threads=${threads} --loopCount=${loopCount}")
 
     // 构建client
     let httpClient = DefaultS3HttpClient.builder() //
         .setMaxPerHost(connections) // 
         .build()
 
-    let s3 = S3Client.builder() //
+    let s3 = S3Client
+        .builder() //
         .endpoint(endpoint) //
         .credentials(accessKeyId, secretAccessKey) //
         .forcePathStyle(true) //
-        .
-        httpClient(httpClient) //
-            .build()
+        .httpClient(httpClient) //
+        .build()
 
     let bucket = "bucket-01"
     try {
@@ -76,7 +76,7 @@ main(): Int64 {
     func run(threadId: Int64): (Int64 /*完成的迭代数*/ , Duration /*耗时*/ ) {
         barrier.wait()
         println("    Begin thread: ${threadId}")
-        let beginTime = DateTime.now()
+        let beginTime = DateTime.nowUTC()
         var finishedLoops = 0
         for (i in 0..loopCount) {
             let loopId = loopIdGen.fetchAdd(1)
@@ -116,7 +116,7 @@ main(): Int64 {
         }
 
         countDown.dec()
-        let duration = Duration.since(beginTime)
+        let duration = DateTime.nowUTC() - beginTime
         println("    End thread: ${threadId} => FinishedLoops: ${finishedLoops}, Duration: ${duration}")
         (finishedLoops, duration)
     }
@@ -126,10 +126,10 @@ main(): Int64 {
         let future = spawn {
             => run(i)
         }
-        futures.append(future)
+        futures.add(future)
     }
 
-    let beginTime = DateTime.now()
+    let beginTime = DateTime.nowUTC()
     println("Begin test")
     barrier.wait()
     countDown.waitUntilZero()
@@ -138,7 +138,7 @@ main(): Int64 {
         return -1
     }
     println("End test")
-    let duration = Duration.since(beginTime)
+    let duration = DateTime.nowUTC() - beginTime
     var finishedLoops = 0
     for (future in futures) {
         let result = future.get()

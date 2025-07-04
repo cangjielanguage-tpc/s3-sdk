@@ -58,17 +58,17 @@ public class S3RequestConfig <: ToString {
     }
 
     public func signer(signer: S3Signer): S3RequestConfig {
-        configMap.put(S3ConfigKeys.SIGNER.qname, signer)
+        configMap.add(S3ConfigKeys.SIGNER.qname, signer)
         return this
     }
 
     public func forcePathStyle(forcePathStyle: Bool): S3RequestConfig {
-        configMap.put(S3ConfigKeys.FORCE_PATH_STYLE.qname, forcePathStyle)
+        configMap.add(S3ConfigKeys.FORCE_PATH_STYLE.qname, forcePathStyle)
         return this
     }
 
     public func metricPublishers(publishers: ArrayList<S3MetricPublisher>): S3RequestConfig {
-        configMap.put(S3ConfigKeys.METRIC_PUBLISHERS.qname, publishers)
+        configMap.add(S3ConfigKeys.METRIC_PUBLISHERS.qname, publishers)
         return this
     }
 
@@ -77,22 +77,22 @@ public class S3RequestConfig <: ToString {
             case Some(v) => (v as ArrayList<S3MetricPublisher>).getOrThrow()
             case None => ArrayList<S3MetricPublisher>()
         }
-        publishers.append(LoggingS3MetricPublisher())
+        publishers.add(LoggingS3MetricPublisher())
         return metricPublishers(publishers)
     }
 
     public func retryer(retryer: S3Retryer<S3HttpResponse>): S3RequestConfig {
-        configMap.put(S3ConfigKeys.RETRYER.qname, retryer)
+        configMap.add(S3ConfigKeys.RETRYER.qname, retryer)
         return this
     }
 
     public func loggingErrorResponse(loggingErrorResponse: Bool): S3RequestConfig {
-        configMap.put(S3ConfigKeys.LOGGING_ERROR_RESPONSE.qname, loggingErrorResponse)
+        configMap.add(S3ConfigKeys.LOGGING_ERROR_RESPONSE.qname, loggingErrorResponse)
         return this
     }
 
     public func trailingChecksum(trailingChecksum: Bool): S3RequestConfig {
-        configMap.put(S3ConfigKeys.TRAILING_CHECKSUM.qname, trailingChecksum)
+        configMap.add(S3ConfigKeys.TRAILING_CHECKSUM.qname, trailingChecksum)
         return this
     }
 }

@@ -16,9 +16,10 @@
 
 package s3client
 
-public import std.collection.{ArrayList, HashMap}
-public import std.time.{DateTime, Duration}
-public import net.http.{HttpHeaders}
+public import std.collection.ArrayList
+public import std.collection.HashMap
+public import std.time.DateTime
+public import stdx.net.http.HttpHeaders
 
 public import s3client.core.*
 public import s3client.action.*
@@ -1050,13 +1051,13 @@ public class S3ClientBuilder {
     private let configMap = HashMap<String, Any>()
 
     init() {
-        configMap.put(S3ConfigKeys.HTTP_CLIENT.qname, DefaultS3HttpClient.builder().build())
-        configMap.put(S3ConfigKeys.SIGNER.qname, S3Signer.v4())
-        configMap.put(S3ConfigKeys.REGION.qname, S3Region.CN_NORTH_1)
-        configMap.put(S3ConfigKeys.FORCE_PATH_STYLE.qname, false)
-        configMap.put(S3ConfigKeys.RETRYER.qname, S3Retryer<S3HttpResponse>.zero())
-        configMap.put(S3ConfigKeys.LOGGING_ERROR_RESPONSE.qname, true)
-        configMap.put(S3ConfigKeys.TRAILING_CHECKSUM.qname, false)
+        configMap.add(S3ConfigKeys.HTTP_CLIENT.qname, DefaultS3HttpClient.builder().build())
+        configMap.add(S3ConfigKeys.SIGNER.qname, S3Signer.v4())
+        configMap.add(S3ConfigKeys.REGION.qname, S3Region.CN_NORTH_1)
+        configMap.add(S3ConfigKeys.FORCE_PATH_STYLE.qname, false)
+        configMap.add(S3ConfigKeys.RETRYER.qname, S3Retryer<S3HttpResponse>.zero())
+        configMap.add(S3ConfigKeys.LOGGING_ERROR_RESPONSE.qname, true)
+        configMap.add(S3ConfigKeys.TRAILING_CHECKSUM.qname, false)
     }
 
     public func build(): S3Client {
@@ -1064,42 +1065,42 @@ public class S3ClientBuilder {
     }
 
     public func credentials(accessKeyId: String, secretAccessKey: String): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.CREDENTIALS.qname, BasicS3Credentials(accessKeyId, secretAccessKey))
+        configMap.add(S3ConfigKeys.CREDENTIALS.qname, BasicS3Credentials(accessKeyId, secretAccessKey))
         return this
     }
 
     public func anonymous(): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.CREDENTIALS.qname, AnonymousS3Credentials())
+        configMap.add(S3ConfigKeys.CREDENTIALS.qname, AnonymousS3Credentials())
         return this
     }
 
     public func region(region: S3Region): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.REGION.qname, region)
+        configMap.add(S3ConfigKeys.REGION.qname, region)
         return this
     }
 
     public func endpoint(endpoint: String): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.ENDPOINT.qname, endpoint)
+        configMap.add(S3ConfigKeys.ENDPOINT.qname, endpoint)
         return this
     }
 
     public func httpClient(httpClient: S3HttpClient): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.HTTP_CLIENT.qname, httpClient)
+        configMap.add(S3ConfigKeys.HTTP_CLIENT.qname, httpClient)
         return this
     }
 
     public func signer(signer: S3Signer): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.SIGNER.qname, signer)
+        configMap.add(S3ConfigKeys.SIGNER.qname, signer)
         return this
     }
 
     public func forcePathStyle(forcePathStyle: Bool): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.FORCE_PATH_STYLE.qname, forcePathStyle)
+        configMap.add(S3ConfigKeys.FORCE_PATH_STYLE.qname, forcePathStyle)
         return this
     }
 
     public func metricPublishers(publishers: ArrayList<S3MetricPublisher>): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.METRIC_PUBLISHERS.qname, publishers)
+        configMap.add(S3ConfigKeys.METRIC_PUBLISHERS.qname, publishers)
         return this
     }
 
@@ -1108,22 +1109,22 @@ public class S3ClientBuilder {
             case Some(v) => (v as ArrayList<S3MetricPublisher>).getOrThrow()
             case None => ArrayList<S3MetricPublisher>()
         }
-        publishers.append(LoggingS3MetricPublisher())
+        publishers.add(LoggingS3MetricPublisher())
         return metricPublishers(publishers)
     }
 
     public func retryer(retryer: S3Retryer<S3HttpResponse>): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.RETRYER.qname, retryer)
+        configMap.add(S3ConfigKeys.RETRYER.qname, retryer)
         return this
     }
 
     public func loggingErrorResponse(loggingErrorResponse: Bool): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.LOGGING_ERROR_RESPONSE.qname, loggingErrorResponse)
+        configMap.add(S3ConfigKeys.LOGGING_ERROR_RESPONSE.qname, loggingErrorResponse)
         return this
     }
 
     public func trailingChecksum(trailingChecksum: Bool): S3ClientBuilder {
-        configMap.put(S3ConfigKeys.TRAILING_CHECKSUM.qname, trailingChecksum)
+        configMap.add(S3ConfigKeys.TRAILING_CHECKSUM.qname, trailingChecksum)
         return this
     }
 }

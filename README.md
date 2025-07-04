@@ -3,9 +3,9 @@
 </div>
 
 <div align="center">
-    <img alt="" src="https://img.shields.io/badge/release-v0.1.0-brightgreen" style="display: inline-block;" />
+    <img alt="" src="https://img.shields.io/badge/release-v0.5.0-brightgreen" style="display: inline-block;" />
     <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-    <img alt="" src="https://img.shields.io/badge/cjc-v0.53.18-brightgreen" style="display: inline-block;" />
+    <img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
     <img alt="" src="https://img.shields.io/badge/cjcov-90%25-brightgreen" style="display: inline-block;" />
 </div>
 
@@ -133,7 +133,6 @@ AWS S3 的仓颉客户端, 由[普元信息技术股份有限公司](https://www
 │   ├── s3_client.cj
 │   ├── action
 │   ├── core
-│   ├── macros
 │   └── util
 └── test
     └── LLT
@@ -166,11 +165,7 @@ AWS S3 的仓颉客户端, 由[普元信息技术股份有限公司](https://www
 ```shell
 cjpm clean
 
-# 开发使用: 编译快(和--release相比), 可以看到宏展开后的代码
-cjpm build --debug -V
-
-# 发布使用: 编译慢(很慢), 运行快
-cjpm build --release -V
+cjpm build
 ```
 
 ### 代码覆盖率     
@@ -180,6 +175,10 @@ cjpm clean
 python ../testJekins/src/ci_test/ciTest build --coverage
 python ../testJekins/src/ci_test/ciTest test
 cjcov --root=./ -e "" --html-details -o output
+
+# 1.0.0
+# python ../TPC-Test-Framework/ci_test/ciTest test
+
 # python ../testJekins/src/ci_test/ciTest test --case a_test.cj
 # python ../testJekins/src/ci_test/ciTest coverage --html
 # cjpm test --coverage
@@ -227,7 +226,7 @@ main() {
 | 身份凭证 | credentials() | String, String | 无 | 指定 accessKeyId 和 secretAccessKey |
 | 区域 | region() | s3client.core.S3Region | S3Region.CN_NORTH_1 | 指定 S3 服务所在区域 |
 | 指定访问端点 | endpoint() | String | 无 | 指定访问端点, 优先级高于 region() |
-| HTTP Client 实现 | httpClient() | s3client.core.S3HttpClient | s3client.core.DefaultS3HttpClient.builder().build() | HTTP Client 的实现, 默认实现是 `s3client.core.DefaultS3HttpClient`, 其底层是 `net.http.Client` 并配置: maxPerHost(即poolSize)是100, CertificateVerifyMode.TrustAll |
+| HTTP Client 实现 | httpClient() | s3client.core.S3HttpClient | s3client.core.DefaultS3HttpClient.builder().build() | HTTP Client 的实现, 默认实现是 `s3client.core.DefaultS3HttpClient`, 其底层是 `stdx.net.http.Client` 并配置: maxPerHost(即poolSize)是100, CertificateVerifyMode.TrustAll |
 | 签名方式 | signer() | s3client.core.S3Signer | s3client.core.S3Signer.v4() | 签名方式 |
 | 是否强制路径方式 | forcePathStyle() | Bool | false | 是否强制路径方式 |
 | 重试 | retryer() | s3client.core.S3Retryer<s3client.core.S3HttpResponse> | s3client.core.S3Retryer<S3HttpResponse>.zero() | 重试 |
@@ -264,7 +263,7 @@ main() {
 }
 ```
 > 有2种方式实现自定义HttpClient
-> - 使用默认的实现类 `s3client.core.DefaultS3HttpClient`, 其构造方法的参数是 `net.http.Client`, 可以对 `net.http.Client` 进行自定义, 如示例代码, 就是定义了一个高日志级别的 `net.http.Client`. *更多的 `net.http.Client` 使用方法, 如支持HTTP2等, 可以参考仓颉库使用指南*
+> - 使用默认的实现类 `s3client.core.DefaultS3HttpClient`, 其构造方法的参数是 `stdx.net.http.Client`, 可以对 `stdx.net.http.Client` 进行自定义, 如示例代码, 就是定义了一个高日志级别的 `stdx.net.http.Client`. *更多的 `stdx.net.http.Client` 使用方法, 如支持HTTP2等, 可以参考仓颉库使用指南*
 > - 提供一个新的实现类, 实现接口 `s3client.core.S3HttpClient`       
 
 #### 创建 S3Client - 使用自定义 Retryer
@@ -523,9 +522,9 @@ After sleep 2 second
 #### 预签名 URL - PutObject
 ``` cangjie
 import std.time.{Duration}
-import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
-import encoding.url.{URL, Form}
-import net.tls.*
+import stdx.net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
+import stdx.encoding.url.{URL, Form}
+import stdx.net.tls.*
 
 import s3client.*
 import s3client.action.*
@@ -544,7 +543,7 @@ main() {
     var tlsCfg = TlsClientConfig()
     tlsCfg.verifyMode = TrustAll
     let httpClient = ClientBuilder().tlsConfig(tlsCfg).build()
-    let httpReq = net.http.HttpRequestBuilder() //
+    let httpReq = stdx.net.http.HttpRequestBuilder() //
         .method(presignedReq.method) //
         .url(presignedReq.url) //
         .setHeaders(presignedReq.headers) //
@@ -560,9 +559,9 @@ main() {
 #### 预签名 URL - GetObject
 ``` cangjie
 import std.time.{Duration}
-import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
-import encoding.url.{URL, Form}
-import net.tls.*
+import stdx.net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, HttpStatusCode}
+import stdx.encoding.url.{URL, Form}
+import stdx.net.tls.*
 
 import s3client.*
 import s3client.action.*
@@ -648,7 +647,7 @@ main() {
      └───────────────────────────────────────┘
         HttpClient
          ┌──────────────────────────────────┐
-         │ HttpClientName = net.http.Client │
+         │ HttpClientName = stdx.net.http.Client │
          └──────────────────────────────────┘
 ```
 
@@ -704,7 +703,7 @@ println(presignedReq.url)
 var tlsCfg = TlsClientConfig()
 tlsCfg.verifyMode = TrustAll
 let httpClient = ClientBuilder().tlsConfig(tlsCfg).build()
-let httpReq = net.http.HttpRequestBuilder() //
+let httpReq = stdx.net.http.HttpRequestBuilder() //
     .method(presignedReq.method) //
     .url(presignedReq.url) //
     .setHeaders(presignedReq.headers) //
@@ -788,8 +787,9 @@ TP: benchmark, time elapsed: 46218483444 ns, Result:
 - testStdSaxParse: 标准库的SAX解析 (SAX Handler是个空实现)
 
 
-**相关的讨论和改进**
+~~**相关的讨论和改进**~~
 
+基于 `cangjie-0.45.2`
 见 ISSUE [XML解析性能](https://e.gitee.com/HW-PLLab-pro/dashboard?issue=I9FP7X)
 
 改进过程中的测试数据

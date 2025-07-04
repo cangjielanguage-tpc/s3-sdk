@@ -21,11 +21,13 @@ package s3client.core
  * @author: wangwb
  * @date: 2023-11-13
  */
-abstract class DigestS3Checksum <: S3Checksum {
-    var d: Digest
+class MD5Checksum <: S3Checksum {
+    let d = MD5()
 
-    public init(fn: () -> Digest) {
-        this.d = fn()
+    public prop algorithm: S3ChecksumAlgorithm {
+        get() {
+            return S3ChecksumAlgorithm.ALGO_MD5
+        }
     }
 
     public func update(bytes: Array<Byte>): S3Checksum {
@@ -44,38 +46,52 @@ abstract class DigestS3Checksum <: S3Checksum {
     }
 }
 
-class MD5Checksum <: DigestS3Checksum {
-    public init() {
-        super({=> MD5()})
-    }
-
-    public prop algorithm: S3ChecksumAlgorithm {
-        get() {
-            return S3ChecksumAlgorithm.ALGO_MD5
-        }
-    }
-}
-
-class SHA256Checksum <: DigestS3Checksum {
-    public init() {
-        super({=> SHA256()})
-    }
+class SHA256Checksum <: S3Checksum {
+    let d = SHA256()
 
     public prop algorithm: S3ChecksumAlgorithm {
         get() {
             return S3ChecksumAlgorithm.ALGO_SHA256
         }
     }
+
+    public func update(bytes: Array<Byte>): S3Checksum {
+        d.write(bytes)
+        return this
+    }
+
+    public func result(): Array<Byte> {
+        let bytes = d.finish()
+        return bytes
+    }
+
+    public func reset(): S3Checksum {
+        d.reset()
+        return this
+    }
 }
 
-class SHA1Checksum <: DigestS3Checksum {
-    public init() {
-        super({=> SHA1()})
-    }
+class SHA1Checksum <: S3Checksum {
+    let d = SHA1()
 
     public prop algorithm: S3ChecksumAlgorithm {
         get() {
             return S3ChecksumAlgorithm.ALGO_SHA1
         }
+    }
+
+    public func update(bytes: Array<Byte>): S3Checksum {
+        d.write(bytes)
+        return this
+    }
+
+    public func result(): Array<Byte> {
+        let bytes = d.finish()
+        return bytes
+    }
+
+    public func reset(): S3Checksum {
+        d.reset()
+        return this
     }
 }

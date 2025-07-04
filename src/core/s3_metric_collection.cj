@@ -47,7 +47,7 @@ class DefaultS3MetricCollection <: S3MetricCollection {
 
     public init(name: String) {
         this._name = name
-        this._creationTime = DateTime.now()
+        this._creationTime = DateTime.nowUTC()
         this._metrics = HashMap<String, ArrayList<S3MetricRecord>>()
         this._children = ArrayList<S3MetricCollection>()
     }
@@ -67,7 +67,7 @@ class DefaultS3MetricCollection <: S3MetricCollection {
     public func getRecords(): ArrayList<S3MetricRecord> {
         let records = ArrayList<S3MetricRecord>()
         for (v in _metrics.values()) {
-            records.appendAll(v)
+            records.add(all: v)
         }
         return records
     }
@@ -79,14 +79,14 @@ class DefaultS3MetricCollection <: S3MetricCollection {
     public func addRecord(metric: String, data: ToString): Unit {
         var records = _metrics.get(metric).getOrDefault() {ArrayList<S3MetricRecord>()}
         if (records.size == 0) {
-            _metrics.put(metric, records)
+            _metrics.add(metric, records)
         }
-        records.append(S3MetricRecord(metric, data))
+        records.add(S3MetricRecord(metric, data))
     }
 
     public func createChild(name: String): S3MetricCollection {
         let child = DefaultS3MetricCollection(name)
-        _children.append(child)
+        _children.add(child)
         return child
     }
 
@@ -98,7 +98,7 @@ class DefaultS3MetricCollection <: S3MetricCollection {
 class EmptyS3MetricCollection <: S3MetricCollection {
     static let INSTANCE = EmptyS3MetricCollection()
 
-    private let _creationTime = DateTime.now()
+    private let _creationTime = DateTime.nowUTC()
     private static let EMPTY_RECORDS = ArrayList<S3MetricRecord>(0)
     private static let EMPTY_COLLECTIONS = ArrayList<S3MetricCollection>(0)
 

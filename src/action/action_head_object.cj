@@ -56,7 +56,7 @@ public class HeadObject <: AbstractS3Action<HeadObjectRequest, HeadObjectRespons
         for ((k, v) in headers) {
             if (k.startsWith(S3Constants.META_)) {
                 let name = k[S3Constants.META_.size..k.size]
-                metadata.put(name, v.iterator().next().getOrDefault({=> ""}))
+                metadata.add(name, v.iterator().next().getOrDefault({=> ""}))
             }
         }
         return HeadObjectResponse(

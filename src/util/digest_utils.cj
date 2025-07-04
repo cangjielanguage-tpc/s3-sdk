@@ -31,19 +31,48 @@ public class DigestUtils {
     }
 
     public static func digest(algorithm: DigestAlgorithm, data: Array<Byte>): Array<Byte> {
-        let digest = getDigest(algorithm)
-        digest.write(data)
-        return digest.finish()
+        return getDigest(algorithm)(data)
     }
 
-    private static func getDigest(algorithm: DigestAlgorithm): Digest {
+    private static func getDigest(algorithm: DigestAlgorithm): (Array<Byte>) -> Array<Byte> {
         match (algorithm) {
-            case ALGO_HMAC_MD5(key) => HMac(key, {=> MD5()})
-            case ALGO_HMAC_SHA256(key) => HMac(key, {=> SHA256()})
-            case ALGO_HMAC_SHA1(key) => HMac(key, {=> SHA1()})
-            case ALGO_MD5 => MD5()
-            case ALGO_SHA256 => SHA256()
-            case ALGO_SHA1 => SHA1()
+            case ALGO_HMAC_MD5(key) =>  {
+                data => 
+                let d = HMAC(key, HashType.MD5)
+                d.write(data)
+                return d.finish()
+                
+            }
+            case ALGO_HMAC_SHA256(key) => {
+                data =>
+                let d = HMAC(key, HashType.SHA256)
+                d.write(data)
+                return d.finish()
+            }
+            case ALGO_HMAC_SHA1(key) =>  {
+                data =>
+                let d = HMAC(key, HashType.SHA1)
+                d.write(data)
+                return d.finish()
+            }
+            case ALGO_MD5 => {
+                data =>
+                let d = MD5()
+                d.write(data)
+                return d.finish()
+            }
+            case ALGO_SHA256 =>  {
+                data =>
+                let d = SHA256()
+                d.write(data)
+                return d.finish()
+            }
+            case ALGO_SHA1 => {
+                data =>
+                let d = SHA1()
+                d.write(data)
+                return d.finish()
+            }
         }
     }
 }
@@ -72,62 +101,5 @@ public enum DigestAlgorithm <: ToString {
 
     public func toString(): String {
         return name
-    }
-}
-
-// [复制/参考] https://gitee.com/HW-PLLab/crypto (crypto纯仓颉版), 开发项目的时候标准类库里还没有HMac, 以后标准类库里提供了再修改
-class HMac <: Digest {
-    var ipadDigest: Digest
-    var opadDigest: Digest
-    var ipad: Array<Byte>
-    var opad: Array<Byte>
-    init(key: Array<Byte>, h: () -> Digest) {
-        ipadDigest = h()
-        opadDigest = h()
-        let blocksize = ipadDigest.blockSize
-        ipad = Array<Byte>(blocksize, item: 0)
-        opad = Array<Byte>(blocksize, item: 0)
-        var tempKey = key
-        if (key.size > blockSize) {
-            opadDigest.write(key)
-            tempKey = opadDigest.finish()
-        }
-        tempKey.copyTo(ipad, 0, 0, tempKey.size)
-        tempKey.copyTo(opad, 0, 0, tempKey.size)
-        for (i in 0..ipad.size) {
-            ipad[i] ^= 0x36
-        }
-        for (i in 0..opad.size) {
-            opad[i] ^= 0x5c
-        }
-        ipadDigest.write(ipad)
-    }
-
-    public prop size: Int64 {
-        get() {
-            return opadDigest.size
-        }
-    }
-    public prop blockSize: Int64 {
-        get() {
-            return ipadDigest.blockSize
-        }
-    }
-
-    public func reset(): Unit {
-        ipadDigest.reset()
-        ipadDigest.write(ipad)
-    }
-
-    public func write(buffer: Array<Byte>): Unit {
-        ipadDigest.write(buffer)
-    }
-
-    public func finish(): Array<Byte> {
-        let inn = ipadDigest.finish()
-        opadDigest.reset()
-        opadDigest.write(opad)
-        opadDigest.write(inn)
-        return opadDigest.finish()
     }
 }

@@ -14,13 +14,14 @@
  * limitations under the License.
  */
 
+import std.core.{Duration}
 import std.unittest.*
 import std.unittest.testmacro.*
-import std.time.{DateTime, Duration, DurationExtension, TimeZone}
+import std.time.{DateTime, TimeZone}
 import std.collection.{ArrayList, HashMap, forEach}
-import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
+import stdx.net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
     HttpStatusCode}
-import net.tls.*
+import stdx.net.tls.*
 import s3client.*
 import s3client.action.*
 import s3client.core.*
@@ -60,7 +61,7 @@ public class MinioTest {
         println("===== MinioTest =====")
         // MinIO: Version: RELEASE.2024-01-31T20-20-33Z
         let s3 = S3Client.builder() //
-            .credentials("7TqWZaaRE8IZuzjXKctd", "Oe16N435sZZtXM9qXs59Yo6v5JvOAmNvGZTvpzkX") //
+            .credentials("DxXnzPqzfWlU0XKWBCK3", "7rGzgiKaya5oBuRgKk4dlvnMGt36hZUpk9FOMlVB") //
             .
             endpoint("http://127.0.0.1:9000") //
                 .forcePathStyle(true) //

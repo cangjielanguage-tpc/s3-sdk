@@ -93,7 +93,7 @@ public class ObjectMultipartTest {
                 etag: uploadRsp.etag,
                 checksumSHA256: uploadRsp.checksumSHA256
             )
-            completedParts.append(completedPart)
+            completedParts.add(completedPart)
         }
 
         println("=> 5 List Part: ${uploadId}")

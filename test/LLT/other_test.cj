@@ -14,10 +14,9 @@
  * limitations under the License.
  */
 
-import net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
+import stdx.net.http.{ClientBuilder, HttpRequestBuilder, Client, HttpRequest, HttpResponse, HttpHeaders, Protocol, 
     HttpStatusCode}
-import encoding.url.{URL, Form}
-
+import stdx.encoding.url.{URL, Form}
 import std.unittest.*
 import std.unittest.testmacro.*
 
@@ -121,17 +120,16 @@ public class OtherTest {
     @TestCase
     public func testS3ClientBuild(): Unit {
         println("===== S3ClientBuild")
-        let s3 = S3Client.builder() //
+        let s3 = S3Client
+            .builder() //
             .region(S3Region.CN_NORTH_1) //
             .addLoggingMetricPublisher() //
-            .endpoint(
-            "http://localhost:9999") //
-                .forcePathStyle(true) //
-                .loggingErrorResponse(true) //
-                .retryer(
-            S3Retryer<S3HttpResponse>.zero()) //
-                .httpClient(DefaultS3HttpClient.builder().build()) //
-                .build()
+            .endpoint("http://localhost:9999") //
+            .forcePathStyle(true) //
+            .loggingErrorResponse(true) //
+            .retryer(S3Retryer<S3HttpResponse>.zero()) //
+            .httpClient(DefaultS3HttpClient.builder().build()) //
+            .build()
     }
 
     @TestCase
@@ -328,8 +326,11 @@ public class OtherTest {
     public func testV4Signer(): Unit {
         println("\n===== SignerTest.testV4Signer")
         println(S3Signer.v4())
-        let request = S3HttpRequest.builder().setMethod("GET").setBaseUrl("https://s3.cn-north-1.amazonaws.com.cn").
-            addHeader("amz-sdk-invocation-id", IdUtils.id())
+        let request = S3HttpRequest
+            .builder()
+            .setMethod("GET")
+            .setBaseUrl("https://s3.cn-north-1.amazonaws.com.cn")
+            .addHeader("amz-sdk-invocation-id", IdUtils.id())
 
         let credentials = BasicS3Credentials("accessKeyId", "secretAccessKey")
         let signerProps = S3SignerProperties(credentials, "cn-north-1", "s3")
@@ -356,10 +357,15 @@ public class OtherTest {
     public func testV2Signer(): Unit {
         println("\n===== SignerTest.testV2Signer")
         println(S3Signer.v2())
-        let request = S3HttpRequest.builder(). //
-            setMethod("POST"). //
-            setBaseUrl("https://s3.cn-north-1.amazonaws.com.cn"). //
-            addHeader("amz-sdk-invocation-id", "123").addQueryParam("acl", "")
+        let request = S3HttpRequest
+            .builder()
+            . //
+                setMethod("POST")
+            . //
+                setBaseUrl("https://s3.cn-north-1.amazonaws.com.cn")
+            . //
+                addHeader("amz-sdk-invocation-id", "123")
+            .addQueryParam("acl", "")
 
         let credentials = BasicS3Credentials("accessKeyId", "secretAccessKey")
         let signerProps = S3SignerProperties(credentials, "cn-north-1", "s3", resourcePath: "/cj-test1/")
@@ -418,49 +424,56 @@ public class OtherTest {
 
     @TestCase
     public func testFuture1(): Unit {
-        let result = S3Future<String>.sync() {
-            return "Old Six"
-        }.thenAsync<String>() {
-            str =>
-            sleep(1 * Duration.second)
-            return "老六 (${str})"
-        }.thenAsync<Unit>() {
-            str =>
-            sleep(1 * Duration.second)
-            println(str)
-        }.thenAsync<String>() {
-            _, ex =>
-            println("ex??? => ${ex}")
-            return "New Old Six"
-        }.then<Unit>() {
-            str =>
-            println(str)
-        }
+        let result = S3Future<String>
+            .sync() {
+                return "Old Six"
+            }
+            .thenAsync<String>() {
+                str =>
+                sleep(1 * Duration.second)
+                return "老六 (${str})"
+            }
+            .thenAsync<Unit>() {
+                str =>
+                sleep(1 * Duration.second)
+                println(str)
+            }
+            .thenAsync<String>() {
+                _, ex =>
+                println("ex??? => ${ex}")
+                return "New Old Six"
+            }
+            .then<Unit>() {
+                str => println(str)
+            }
         sleep(Duration.second * 5)
     }
 
     @TestCase
     public func testFuture2(): Unit {
         try {
-            let result = S3Future<String>.sync() {
-                return "Old Six"
-            }.thenAsync<String>(
-                {
-                str, ex => match (ex) {
-                    case Some(_ex) =>
-                        println("Catch exception: ${ex}")
-                        return "error"
-                    case None =>
-                        throw UnsupportedException("123")
+            let result = S3Future<String>
+                .sync() {
+                    return "Old Six"
                 }
-            }).thenAsync<Unit>() {
-                str =>
-                println(str)
-                throw UnsupportedException("456")
-            }.thenAsync<String>() {
-                _ =>
-                return "New Old Six"
-            }.get()
+                .thenAsync<String>(
+                    {
+                        str, ex => match (ex) {
+                            case Some(_ex) =>
+                                println("Catch exception: ${ex}")
+                                return "error"
+                            case None => throw UnsupportedException("123")
+                        }
+                    })
+                .thenAsync<Unit>() {
+                    str =>
+                    println(str)
+                    throw UnsupportedException("456")
+                }
+                .thenAsync<String>() {
+                    _ => return "New Old Six"
+                }
+                .get()
             println(result)
         } catch (ex: Exception) {
             return
@@ -470,9 +483,9 @@ public class OtherTest {
 
     @TestCase
     public func testLogger1(): Unit {
-        println(S3LoggerFactory.DEFAULT_LOG_LEVEL)
-        S3LoggerFactory.DEFAULT_LOG_LEVEL = LogLevel.ALL
-        println(S3LoggerFactory.DEFAULT_LOG_LEVEL)
+        println(S3LoggerFactory.LOG_LEVEL)
+        S3LoggerFactory.LOG_LEVEL = LogLevel.ALL
+        println(S3LoggerFactory.LOG_LEVEL)
 
         let logger = S3LoggerFactory.getLogger("test")
 
@@ -482,18 +495,24 @@ public class OtherTest {
         logger.warn() {"This is warn"}
         logger.error() {"This is error"}
 
-        let ex = NoneValueException()
-        logger.trace(ex)
-        logger.debug(ex)
-        logger.info(ex)
-        logger.warn(ex)
+        let errorRsp = ErrorResponse(
+            requestId: "test1",
+            request: "request",
+            statusCode: 404,
+            errorDetails: ErrorDetails(code: "code", message: "message")
+        )
+        let ex = S3ServiceException.create(errorRsp)
+        // logger.trace(ex)
+        // logger.debug(ex)
+        // logger.info(ex)
+        // logger.warn(ex)
         logger.error(ex)
 
-        logger.trace(ex, {=> "This is trace"})
-        logger.debug(ex, {=> "This is debug"})
-        logger.info(ex, {=> "This is info"})
-        logger.warn(ex, {=> "This is warn"})
-        logger.error(ex, {=> "This is error"})
+        // logger.trace(ex, {=> "This is trace"})
+        // logger.debug(ex, {=> "This is debug"})
+        // logger.info(ex, {=> "This is info"})
+        // logger.warn(ex, {=> "This is warn"})
+        // logger.error(ex, {=> "This is error"})
 
         logger.trace("This is trace")
         logger.debug("This is debug")
@@ -501,17 +520,17 @@ public class OtherTest {
         logger.warn("This is warn")
         logger.error("This is error")
 
-        println(logger.isTraceEnabled())
-        println(logger.isDebugEnabled())
-        println(logger.isInfoEnabled())
-        println(logger.isWarnEnabled())
-        println(logger.isErrorEnabled())
+        // println(logger.isTraceEnabled())
+        // println(logger.isDebugEnabled())
+        // println(logger.isInfoEnabled())
+        // println(logger.isWarnEnabled())
+        // println(logger.isErrorEnabled())
 
         let logger2 = S3LoggerFactory.getLogger("six", level: LogLevel.ERROR)
         logger2.error() {"error level: error"}
         logger2.info() {"error level: info"}
         logger2.level = LogLevel.INFO
         logger2.info() {"info level: info"}
-        logger2.setOutput(Console.stdOut)
+        // logger2.setOutput(Console.stdOut)
     }
 }

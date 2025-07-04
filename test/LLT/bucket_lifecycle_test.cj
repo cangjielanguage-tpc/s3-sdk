@@ -48,7 +48,7 @@ public class BucketLifecycleTest {
                         transitions: ArrayList<Transition>(
                             [
                                 Transition(
-                                    date: DateTime.now(),
+                                    date: DateTime.nowUTC(),
                                     // days: 30,
                                     storageClass: "GLACIER"
                                 )
@@ -59,7 +59,7 @@ public class BucketLifecycleTest {
                         id: "id2",
                         filter: LifecycleRuleFilter(prefix: "logs"),
                         status: "Enabled",
-                        expiration: LifecycleExpiration(date: DateTime.now())
+                        expiration: LifecycleExpiration(date: DateTime.nowUTC())
                     )
                 ]
             )

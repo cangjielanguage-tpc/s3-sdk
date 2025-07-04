@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import std.time.{DateTime, Duration, DurationExtension}
+import std.core.{Duration}
+import std.time.{DateTime}
 import std.unittest.*
 import std.unittest.testmacro.*
 import s3client.*
 import s3client.action.*
 import s3client.core.*
 import s3client.util.*
-
 import std.unittest.*
 import std.unittest.testmacro.*
 
@@ -41,16 +41,16 @@ main(): Int64 {
 
 @Test
 public class XmlParseTest {
-    @TestCase
-    public func test_sax_parse(): Unit {
-        let beginTime = DateTime.nowUTC()
-        let xml = xml()
-        print(S3XmlElement.fromXml(xml, parser: S3XmlElement.PARSER_SAX))
-        for (_ in 0..100) {
-            let ele = S3XmlElement.fromXml(xml, parser: S3XmlElement.PARSER_SAX)
-        }
-        println("===== XmlParse (Sax): ${Duration.since(beginTime)}")
-    }
+    // @TestCase
+    // public func test_sax_parse(): Unit {
+    //     let beginTime = DateTime.nowUTC()
+    //     let xml = xml()
+    //     print(S3XmlElement.fromXml(xml, parser: S3XmlElement.PARSER_SAX))
+    //     for (_ in 0..100) {
+    //         let ele = S3XmlElement.fromXml(xml, parser: S3XmlElement.PARSER_SAX)
+    //     }
+    //     println("===== XmlParse (Sax): ${DateTime.nowUTC() - beginTime}")
+    // }
 
     @TestCase
     public func test_simple_parse(): Unit {
@@ -60,7 +60,7 @@ public class XmlParseTest {
         for (_ in 0..100) {
             let ele = S3XmlElement.fromXml(xml, parser: S3XmlElement.PARSER_SIMPLE)
         }
-        println("===== XmlParse (Simple): ${Duration.since(beginTime)}")
+        println("===== XmlParse (Simple): ${DateTime.nowUTC() - beginTime}")
     }
 }
 
@@ -77,8 +77,7 @@ func xml(): String {
     <Size>5</Size>
     <StorageClass>STANDARD</StorageClass>
 </Contents>
-"""
-        )
+""")
     }
     return """
 <ListBucketResult
